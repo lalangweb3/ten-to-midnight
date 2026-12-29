@@ -1,0 +1,70 @@
+{
+  "gatePassed": true,
+  "afterGate": {
+    "state": "playing",
+    "loop": 1,
+    "timer": 9.34,
+    "score": 314,
+    "lane": 0,
+    "px": 0,
+    "py": 0,
+    "unbanked": 0,
+    "banked": 0,
+    "gates": 1,
+    "nearMisses": 0,
+    "stumbles": 0,
+    "speed": 13.5,
+    "activeObstacles": 0,
+    "activeShards": 0
+  },
+  "rewound": true,
+  "afterBank": {
+    "state": "playing",
+    "loop": 2,
+    "timer": 10,
+    "score": 390,
+    "lane": 0,
+    "px": 0,
+    "py": 0,
+    "unbanked": 0,
+    "banked": 7,
+    "gates": 1,
+    "nearMisses": 0,
+    "stumbles": 0,
+    "speed": 0,
+    "activeObstacles": 0,
+    "activeShards": 0
+  },
+  "stumbled": true,
+  "afterStumble": {
+    "state": "playing",
+    "loop": 2,
+    "timer": 8.34,
+    "score": 519,
+    "lane": 0,
+    "px": 0,
+    "py": 0,
+    "unbanked": 0,
+    "banked": 7,
+    "gates": 1,
+    "nearMisses": 0,
+    "stumbles": 1,
+    "speed": 14.7,
+    "activeObstacles": 4,
+    "activeShards": 0
+  },
+  "hud360": {
+    "overlaps": [],
+    "offscreen": []
+  },
+  "metrics": {
+    "triangles": 18076,
+    "calls": 71,
+    "fps": 21.5,
+    "tier": "low",
+    "pixelRatio": 1
+  },
+  "consoleErrors": [
+    "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+  ]
+}
