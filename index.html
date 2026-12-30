@@ -36,9 +36,9 @@
   #comboVal{color:#d6336c;font-size:12px;min-height:15px}
   #jumpBtn{pointer-events:auto;width:84px;height:84px;border-radius:50%;border:2px solid rgba(110,243,255,.8);background:radial-gradient(circle at 35% 30%,rgba(110,243,255,.5),rgba(16,60,90,.75));color:#eaffff;font-size:15px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 18px rgba(110,243,255,.35)}
   #jumpBtn:active{transform:scale(.92)}
-  #banner{top:24%;left:0;right:0;text-align:center;opacity:0;transition:opacity .18s}
-  #bannerMain{font-size:clamp(26px,8vw,54px);font-weight:900;letter-spacing:3px;color:#ffc45e;text-shadow:0 0 24px rgba(255,170,40,.85),0 4px 14px rgba(0,0,0,.8)}
-  #bannerSub{font-size:clamp(12px,3.4vw,18px);font-weight:700;letter-spacing:2px;color:#eaf0ff;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+  #banner{top:19%;left:0;right:0;text-align:center;opacity:0;transition:opacity .18s}
+  #bannerMain{font-size:clamp(22px,6.2vw,42px);font-weight:900;letter-spacing:3px;color:#ffc45e;text-shadow:0 0 24px rgba(255,170,40,.85),0 4px 14px rgba(0,0,0,.8)}
+  #bannerSub{font-size:clamp(11px,3vw,15px);font-weight:700;letter-spacing:2px;color:#eaf0ff;text-shadow:0 2px 10px rgba(0,0,0,.9)}
   #countNum{top:36%;left:0;right:0;text-align:center;font-size:clamp(60px,20vw,130px);font-weight:900;color:#ff4757;text-shadow:0 0 34px rgba(255,71,87,.9),0 6px 18px rgba(0,0,0,.8);opacity:0}
   #floaters{inset:0;overflow:hidden}
   .floater{position:absolute;font-weight:900;font-size:20px;color:#6ef3ff;text-shadow:0 2px 10px rgba(0,0,0,.9);transform:translate(-50%,-50%);animation:floatUp 1s ease-out forwards;white-space:nowrap}
@@ -205,6 +205,8 @@ const Audio3 = {
       this.tone(f, this.nextNote, 0.34, 'triangle', 0.075);
       if(this.step%8===0) this.tone(110, this.nextNote, 1.4, 'sine', 0.11);
       if(this.step%8===4) this.tone(87.31, this.nextNote, 1.2, 'sine', 0.09);
+      if(this.step%4===0) this.tone(6593, this.nextNote, 0.14, 'sine', 0.016); // santa6 sleigh beat
+      if(this.step%4===2) this.tone(7840, this.nextNote, 0.12, 'sine', 0.012);
       if(this.step%16===0){ [220,277.18,329.63].forEach(f=>this.tone(f,this.nextNote,3.6,'sine',0.028)); } // warm pad chord
       if(this.step%4===2) this.tone(scale[(this.step+3)%8]*2,this.nextNote,0.22,'sine',0.03); // sparkle arp
       this.nextNote += 0.27/tension; this.step++;
@@ -261,7 +263,7 @@ const Audio3 = {
 const isMobile = matchMedia('(pointer:coarse)').matches || innerWidth<820;
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.toneMapping = THREE.ACESFilmicToneMapping;   // ACES filmic (Yoga 30 Des)
-renderer.toneMappingExposure = 1.12;                    // calibrated for bright noon
+renderer.toneMappingExposure = 1.03; // santa6 contrast grade                    // calibrated for bright noon
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;       // soft shadows
@@ -604,7 +606,7 @@ const blobTex = canvasTex(128,128,(ctx,w,h)=>{
 });
 
 /* ============ LIGHTS / SKY ============ */
-const hemi = new THREE.HemisphereLight(DISTRICTS[0].hemiSky, DISTRICTS[0].hemiGnd, 1.25); // sky fill, shadows not black
+const hemi = new THREE.HemisphereLight(DISTRICTS[0].hemiSky, DISTRICTS[0].hemiGnd, 1.02); // santa6 less washout // sky fill, shadows not black
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(DISTRICTS[0].sun, DISTRICTS[0].sunI);
 sun.position.set(10,20,8); sun.castShadow=true;
@@ -663,7 +665,7 @@ let probeT=0, probeReady=false;
 const CLOUD_N=18;
 const clouds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,5,4),
   new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true,transparent:true,opacity:0.85}),CLOUD_N);
-clouds.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(clouds);
+clouds.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(clouds); detailMeshes.push(clouds,sunCore); // santa6 LOW draw budget
 const cloudData=[];
 for(let i=0;i<CLOUD_N;i++) cloudData.push({x:rand(-70,70),y:rand(34,58),z:rand(-170,-70),
   sx:rand(5,10),sy:rand(2.2,3.6),sz:rand(3,5),v:rand(0.25,0.7)});
@@ -748,19 +750,19 @@ const roadPhoto=new THREE.Mesh(new THREE.PlaneGeometry(9,150),
     transparent:true,opacity:0.42,roughness:0.9,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-1}));
 roadPhoto.rotation.x=-Math.PI/2; roadPhoto.position.set(0,0.012,-62);
-roadPhoto.receiveShadow=true; scene.add(roadPhoto);
+roadPhoto.receiveShadow=true; scene.add(roadPhoto); detailMeshes.push(roadPhoto); // santa6 snow layer carries LOW
 /* snow city: snow blanket with packed tracks + sparkle, scrolling */
 const snowTex=canvasTex(512,512,(ctx,w,h)=>{
   ctx.fillStyle='rgba(245,250,255,0.92)'; ctx.fillRect(0,0,w,h);
   for(const tx of[0.16,0.5,0.84]){ const g=ctx.createLinearGradient(w*(tx-0.13),0,w*(tx+0.13),0);
-    g.addColorStop(0,'rgba(120,140,160,0)'); g.addColorStop(.5,'rgba(85,105,135,0.72)');
+    g.addColorStop(0,'rgba(120,140,160,0)'); g.addColorStop(.5,'rgba(62,86,118,0.88)'); // santa6 packed track contrast
     g.addColorStop(1,'rgba(120,140,160,0)'); ctx.fillStyle=g;
     ctx.fillRect(w*(tx-0.13),0,w*0.26,h); }
   for(let i=0;i<46;i++){ const x=Math.random()*w,y=Math.random()*h,r=rand(30,120);
     const g=ctx.createRadialGradient(x,y,2,x,y,r);
     g.addColorStop(0,'rgba(150,190,235,0.20)'); g.addColorStop(1,'rgba(150,190,235,0)');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
-  ctx.strokeStyle='rgba(105,130,165,0.55)'; ctx.lineWidth=5;      // sleigh-runner tracks
+  ctx.strokeStyle='rgba(70,98,138,0.78)'; ctx.lineWidth=5;      // sleigh-runner tracks
   for(const tx of[0.16,0.5,0.84]) for(const o of[-26,26]){
     ctx.beginPath(); for(let y=0;y<=h;y+=16)
       ctx.lineTo(w*tx+o+Math.sin(y*0.02+tx*9)*4,y); ctx.stroke(); }
@@ -773,8 +775,8 @@ const snowTex=canvasTex(512,512,(ctx,w,h)=>{
     ctx.fillRect(Math.random()*w,Math.random()*h,2,2); }
 },1,18);
 const snowRoad=new THREE.Mesh(new THREE.PlaneGeometry(9,150),
-  new THREE.MeshStandardMaterial({map:snowTex,transparent:true,opacity:0.88,
-    roughness:0.42,metalness:0.02,envMapIntensity:0.9,depthWrite:false,
+  new THREE.MeshStandardMaterial({map:snowTex,transparent:true,opacity:0.82,color:0xe8f1fa,
+    roughness:0.38,metalness:0.02,envMapIntensity:0.9,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-2}));
 snowRoad.rotation.x=-Math.PI/2; snowRoad.position.set(0,0.022,-62);
 snowRoad.receiveShadow=true; scene.add(snowRoad);
@@ -841,13 +843,13 @@ leafGeo.setAttribute('position',new THREE.BufferAttribute(leafPos,3));
 leafGeo.setAttribute('color',new THREE.BufferAttribute(leafCol,3));
 const leaves=new THREE.Points(leafGeo,new THREE.PointsMaterial({size:0.14,
   vertexColors:true,transparent:true,opacity:0.9,depthWrite:false}));
-leaves.frustumCulled=false; scene.add(leaves);
+leaves.frustumCulled=false; scene.add(leaves); detailMeshes.push(leaves,rockMesh); // santa6
 
 // buildings: 6 facade variants — 4 canvas shopfronts + photo brick/plaster
 const BLD_N=48;
 const bldMats=facadeTexes.map(tx=>new THREE.MeshPhysicalMaterial({map:tx,normalMap:beigeN,
   normalScale:new THREE.Vector2(0.55,0.55),roughnessMap:beigeR,roughness:1,
-  metalness:0.06,clearcoat:0.35,clearcoatRoughness:0.18,color:DISTRICTS[0].bld,envMapIntensity:1.0}));
+  metalness:0.04,clearcoat:0.16,clearcoatRoughness:0.3,color:DISTRICTS[0].bld,envMapIntensity:0.72})); // santa6
 function photoFacade(file,glass,tint){
   const c=document.createElement('canvas'); c.width=512; c.height=1024;
   const ctx=c.getContext('2d'); ctx.scale(2,2); ctx.fillStyle=tint; ctx.fillRect(0,0,256,512); // santa3 2x
@@ -1295,7 +1297,7 @@ birdGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array([
 birdGeo.computeVertexNormals();
 const birds=new THREE.InstancedMesh(birdGeo,
   new THREE.MeshBasicMaterial({color:0x2c4258,side:THREE.DoubleSide}),BIRD_N);
-birds.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(birds);
+birds.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(birds); detailMeshes.push(birds); // santa6
 const birdData=[];
 for(let i=0;i<BIRD_N;i++) birdData.push({x:rand(-45,45),y:rand(20,34),z:rand(-140,-55),
   v:rand(2.2,4.2),ph:rand(0,6.28),s:rand(0.8,1.5)});
@@ -1550,7 +1552,7 @@ const G={ state:'menu', timer:CFG.loopTime, loop:1, score:0, dist:0,
   invuln:0, slowmo:0, trauma:0, rewindT:0, lastTick:11, bannerT:0,
   gateZ:0, gateActive:false, gatePassed:false, runTime:0, menuT:0,
   paletteFrom:0, paletteTo:0, paletteT:1, camMode:null, coyote:0, jumpBuffer:0,
-  mission:null, nearChain:0, stepT:0, chirpT:4, onboardT:0 };
+  mission:null, nearChain:0, stepT:0, chirpT:4, onboardT:0, landT:0, fovKick:0 }; // santa6 feel
 const dummy=new THREE.Object3D();
 const colA=new THREE.Color(), colB=new THREE.Color();
 function speedForLoop(l){ return Math.min(CFG.maxSpeed, CFG.baseSpeed+(l-1)*CFG.speedPerLoop); }
@@ -1757,7 +1759,7 @@ function stumble(o){
 /* ============ INPUT ============ */
 function moveLane(dir){
   if(G.state!=='playing') return;
-  const nl=clamp(G.lane+dir,-1,1);
+  const nl=clamp(G.lane+dir,-1,1); if(nl!==G.lane) G.fovKick=Math.min(1,G.fovKick+0.55);
   if(nl!==G.lane){ const dir=nl>G.lane?1:-1; G.lane=nl; Audio3.lane(); rigPlay(dir>0?'DodgeR':'DodgeL',0.08); }
 }
 function fastFall(){ if(G.state==='playing'&&!G.grounded){ G.vy=Math.min(G.vy,-16);
@@ -1880,7 +1882,7 @@ function update(dt){
   G.px+=(targetX-G.px)*Math.min(1,dt*11);
   if(!G.grounded || G.py>0){
     G.vy+=CFG.gravity*dt; G.py+=G.vy*dt;
-    if(G.py<=0){ G.py=0; G.vy=0; if(!G.grounded){ Audio3.land();
+    if(G.py<=0){ G.py=0; G.vy=0; if(!G.grounded){ G.landT=0.16; Audio3.land();
       burst(G.px,0.12,0.3,8,1.4,0.9);} G.grounded=true; G.coyote=0.1; }
   }
   // run animation
@@ -1895,6 +1897,7 @@ function update(dt){
 
   const bob=air?0:Math.abs(Math.sin(elapsed*runF))*0.09;
   player.position.set(G.px,G.py+bob,0);
+  if(G.landT>0){G.landT-=dt; const sq=1-Math.sin(Math.max(0,G.landT)/0.16*Math.PI)*0.07; player.scale.set(2-sq>1.07?1.07:2-sq,sq,1);} else player.scale.set(1,1,1); // santa6 landing squash
   player.rotation.z=clamp((prevX-G.px)*1.6,-0.4,0.4);
   player.rotation.x=air?clamp(-G.vy*0.016,-0.22,0.3):0.13;
   player.rotation.y=clamp((G.px-targetX)*-0.35,-0.4,0.4);
@@ -2144,7 +2147,7 @@ function update(dt){
     camera.position.set(Math.sin(a)*4.6,4.6+Math.sin(G.menuT*0.5)*0.3,9.6);
     camera.lookAt(0,1.5,-9);
   } else {
-    const fovT=G.state==='rewind'?80:(G.slowmo>0?60:66);
+    G.fovKick=Math.max(0,G.fovKick-dt*3.2); const fovT=(G.state==='rewind'?80:(G.slowmo>0?60:66))+G.fovKick*2.2; // santa6 lane kick
     camera.fov+=(fovT-camera.fov)*Math.min(1,dt*7); camera.updateProjectionMatrix();
     camera.position.set(G.px*0.55+shX,4.55+G.py*0.32+shY,8.4);
     camera.lookAt(G.px*0.82,1.55,-11);

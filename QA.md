@@ -198,3 +198,25 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
   UX 15/15). Gap tekstur Santa 256 tertutup (512 tajam, wajah
   photoreal); BUKAN 90: kota masih stylized, FPS/sentuh/audio
   HP asli belum terbukti. Belum publish/submit, tanpa video.
+
+## Santa6 (30 Des 2026, perintah Yoga peningkatan lagi setelah santa5)
+- Gabung terbaik santa5 Polyy (8k/512, retarget 52/52) + santa4
+  Auto-Quality. LOW draw calls 84 -> 78 (<80 target SOP 4.5):
+  clouds/sunCore/leaves/rocks/roadPhoto/birds pindah detail
+  MED/ULTRA, LOW tetap salju+gedung+pinus+lampu.
+- Visual kota: exposure 1,12->1,03, hemi 1,25->1,02, fasad
+  env/clearcoat turun (kurang washed), jejak salju lebih gelap/
+  kontras, snowRoad tint biru-grey roughness 0,38.
+- Gameplay/audio/UX: landing squash, lane-change FOV kick,
+  sleigh-bell beat di musik prosedural, banner lebih kecil
+  (kurang menutup jalur).
+- QA qa-santa6 error 0, rig 6 aksi, playing: LOW 26.826 tris/
+  78 calls, MED 52.618/116, ULTRA 52.638/126. Auto-quality
+  turun scale terbukti, manual tidak ditimpa. Screenshot
+  56-gameplay/57-side/58-topdown/59-mobile-800x360.
+- Skor jujur 87/90 Muse + 0/10 Kunci Manusia (Stabilitas 15/15,
+  Logika 14/15, Visual 14/15, Gameplay/Tema 20/20, Audio 9/10,
+  UX 15/15). BUKAN 90: kota/pinus masih stylized bukan
+  photoreal penuh, jalan salju datar, FPS/sentuh/audio HP asli
+  belum terbukti (Kunci Manusia Yoga). Belum publish/submit,
+  tanpa video.
