@@ -454,7 +454,8 @@ function makeFacade(o){
     if(o.brick){ ctx.strokeStyle='rgba(120,70,50,.28)'; ctx.lineWidth=2;
       for(let y=0;y<h;y+=16){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
         for(let x=(y/16%2)*24;x<w;x+=48){ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+16);ctx.stroke(); } } }
-    speckle(ctx,w,h,900,['#ffffff','#00000022','#e8d3b8'],.16);
+    speckle(ctx,w,h,2600,['#ffffff','#00000033','#8a7358','#5e4c38'],.20);
+    for(let i=0;i<90;i++){ctx.fillStyle='rgba(70,55,40,'+rand(.04,.13)+')';ctx.fillRect(Math.random()*w,Math.random()*h,rand(8,42),rand(3,18));} // santa8 weathering
     const shopH=86, rows=o.rows, cols=o.cols, fh=(h-shopH)/rows;
     ctx.fillStyle='rgba(120,90,60,.5)';
     for(let r=0;r<=rows;r++) ctx.fillRect(0,r*fh-2,w,4);           // floor bands / cornices
@@ -468,6 +469,8 @@ function makeFacade(o){
       else if(warm){ wg.addColorStop(0,'#fff3c4'); wg.addColorStop(1,'#ffc978'); }
       else { wg.addColorStop(0,'#eafaff'); wg.addColorStop(.55,'#9fd8f2'); wg.addColorStop(1,'#5fa8cc'); }
       ctx.fillStyle=wg; ctx.fillRect(x,y,ww,wh);
+      ctx.fillStyle='rgba(40,32,26,.28)'; ctx.fillRect(x,y+wh*0.68,ww,wh*0.32); // santa8 interior depth
+      if(Math.random()<0.5){ctx.fillStyle='rgba(50,38,30,.45)';ctx.beginPath();ctx.arc(x+ww*rand(.3,.7),y+wh*.62,ww*.13,0,7);ctx.fill();ctx.fillRect(x+ww*.38,y+wh*.62,ww*.24,wh*.3);}
       ctx.fillStyle='rgba(255,255,255,.55)';                                   // sky glint diagonal
       ctx.beginPath(); ctx.moveTo(x+ww*.15,y+wh); ctx.lineTo(x+ww*.55,y);
       ctx.lineTo(x+ww*.8,y); ctx.lineTo(x+ww*.4,y+wh); ctx.fill();
@@ -516,10 +519,10 @@ function makeFacade(o){
   });
 }
 const facadeTexes=[
-  makeFacade({top:'#fff6e8',bot:'#f2ddc4',rows:7,cols:4,sign:'#0e7c86',name:'CLOCKS'}),
-  makeFacade({top:'#ffe9e2',bot:'#f4c9b8',rows:6,cols:3,sign:'#c94f6d',name:'BAKERY',brick:true}),
-  makeFacade({top:'#e6f4e4',bot:'#c4e2c0',rows:8,cols:5,sign:'#2e7d4f',name:'FLOWERS'}),
-  makeFacade({top:'#e8eefc',bot:'#c9d4f2',rows:5,cols:3,sign:'#3d5a99',name:'BOOKS',brick:true}),
+  makeFacade({top:'#e8dcc8',bot:'#cdb59a',rows:7,cols:4,sign:'#0e7c86',name:'CLOCKS'}),
+  makeFacade({top:'#e3c4b4',bot:'#b98d76',rows:6,cols:3,sign:'#c94f6d',name:'BAKERY',brick:true}),
+  makeFacade({top:'#ccd8c4',bot:'#9db894',rows:8,cols:5,sign:'#2e7d4f',name:'FLOWERS'}),
+  makeFacade({top:'#c8d0dc',bot:'#93a3b8',rows:5,cols:3,sign:'#3d5a99',name:'BOOKS',brick:true}),
 ];
 const roofTex=canvasTex(256,256,(ctx,w,h)=>{
   ctx.fillStyle='#b85c48'; ctx.fillRect(0,0,w,h);
@@ -781,7 +784,7 @@ const snowTex=canvasTex(512,512,(ctx,w,h)=>{
 },1,18);
 const snowRoad=new THREE.Mesh(new THREE.PlaneGeometry(9,150),
   new THREE.MeshStandardMaterial({map:snowTex,transparent:true,opacity:0.82,color:0xe8f1fa,
-    roughness:0.38,metalness:0.02,envMapIntensity:0.9,depthWrite:false,
+    roughnessMap:roadRough,roughness:0.55,metalness:0.02,envMapIntensity:0.9,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-2}));
 snowRoad.rotation.x=-Math.PI/2; snowRoad.position.set(0,0.022,-62);
 snowRoad.receiveShadow=true; scene.add(snowRoad);
@@ -1176,9 +1179,9 @@ const D=(x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,bob=0)=>({x,y,z,sx,sy,sz,rx,ry,rz,b
   detailMeshes.push(decorSet(new THREE.ConeGeometry(0.42,0.5,8),barkMat,roots));
   /* santa3 pine: procedural needle texture (not grass photo), 3 stepped
      tiers in geometry, vertex-colour snow dusting toward the tip */
-  const pineTex=canvasTex(256,256,(ctx,w,h)=>{
+  const pineTex=canvasTex(512,512,(ctx,w,h)=>{
     ctx.fillStyle='#173d26'; ctx.fillRect(0,0,w,h);
-    for(let i=0;i<5200;i++){ const x=Math.random()*w,y=Math.random()*h,a=rand(0.9,2.2),l=rand(5,13);
+    for(let i=0;i<15000;i++){ const x=Math.random()*w,y=Math.random()*h,a=rand(0.9,2.2),l=rand(5,13);
       ctx.strokeStyle=['#0f2f1c','#1e5636','#2a7046','#3d8a56','#123a22'][(Math.random()*5)|0];
       ctx.lineWidth=rand(1,2.2); ctx.beginPath(); ctx.moveTo(x,y);
       ctx.lineTo(x+Math.cos(a)*l,y+Math.abs(Math.sin(a))*l); ctx.stroke(); }
@@ -1190,17 +1193,17 @@ const D=(x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,bob=0)=>({x,y,z,sx,sy,sz,rx,ry,rz,b
   { const pos=canopyGeo.attributes.position, v=new THREE.Vector3(), cols=[];
     for(let i=0;i<pos.count;i++){ v.fromBufferAttribute(pos,i);
       const t=(v.y+1.45)/2.9;                                   // 0 base -> 1 tip
-      const tier=1-(Math.floor(t*3)/3)*0.16;                    // stepped branch tiers
+      const tier=1-(Math.floor(t*5)/5)*0.13; // santa8 5 branch tiers                    // stepped branch tiers
       const n=Math.sin(v.x*9.1+v.y*4)*Math.cos(v.z*8.3);
       const droop=1-Math.max(0,(1.45-v.y))*0.05;
       pos.setXYZ(i,v.x*(1+n*0.11)*droop*tier,v.y,v.z*(1+n*0.11)*droop*tier);
       const snow=Math.max(0,t-0.45)*1.1+(n>0.72?0.35:0);       // snow settles high + on ledges
-      cols.push(0.55+snow*0.75,0.72+snow*0.55,0.58+snow*0.8); }
+      cols.push(0.42+snow*0.85,0.58+snow*0.62,0.46+snow*0.9); }
     canopyGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
     canopyGeo.computeVertexNormals(); }
   const canopyMesh=decorSet(canopyGeo,
     new THREE.MeshStandardMaterial({map:pineTex,vertexColors:true,
-      color:0xffffff,roughness:0.94,emissive:0x0a2416,emissiveIntensity:0.10,envMapIntensity:0.45}),canopy,
+      color:0xffffff,roughness:0.94,emissive:0x0a2416,emissiveIntensity:0.04,envMapIntensity:0.35}),canopy,
     [0xffffff,0xd8ecd8,0xbcd8c4,0xeaf4ea,0xcfe4d2,0xa8c8b2,0xf4faf4,0xbfdcc8]);
   canopyMesh.castShadow=true;
   detailMeshes.push(decorSet(new THREE.PlaneGeometry(1.15,1.15),
@@ -1557,7 +1560,7 @@ const G={ state:'menu', timer:CFG.loopTime, loop:1, score:0, dist:0,
   invuln:0, slowmo:0, trauma:0, rewindT:0, lastTick:11, bannerT:0,
   gateZ:0, gateActive:false, gatePassed:false, runTime:0, menuT:0,
   paletteFrom:0, paletteTo:0, paletteT:1, camMode:null, coyote:0, jumpBuffer:0,
-  mission:null, nearChain:0, stepT:0, chirpT:4, onboardT:0, landT:0, fovKick:0 }; // santa6 feel
+  mission:null, nearChain:0, nearChainT:0, comboT:0, stepT:0, chirpT:4, onboardT:0, landT:0, fovKick:0 }; // santa6 feel
 const dummy=new THREE.Object3D();
 const colA=new THREE.Color(), colB=new THREE.Color();
 function speedForLoop(l){ return Math.min(CFG.maxSpeed, CFG.baseSpeed+(l-1)*CFG.speedPerLoop); }
@@ -1605,12 +1608,21 @@ function newMission(){
   updateMissionHUD();
 }
 function missionProgress(type,amt=1){
-  const m=G.mission; if(!m||m.done||m.type!==type) return;
-  m.progress+=amt;
-  if(m.progress>=m.need){ m.done=true; save.missionsDone++; persist();
+  let guard=0;
+  while(G.mission && guard++<4){ const m=G.mission;
+    if(m.done||m.type!==type) break;
+    // santa8: combo mission tracks peak, overflow carries to next mission
+    if(type==='combo') m.progress=Math.max(m.progress,G.combo);
+    else m.progress+=amt;
+    if(m.progress<m.need) break;
+    const carry=type==='combo'?0:m.progress-m.need;
+    m.done=true; save.missionsDone++; persist();
     G.score+=m.reward; Audio3.mission();
     toast('🎯 MISSION +'+m.reward,'MISI SELESAI! · '+save.missionsDone+' total',2.1);
-    burst(G.px,2.2,0,46,4,5); newMission(); }
+    burst(G.px,2.2,0,46,4,5); newMission();
+    if(carry<=0 || !G.mission || G.mission.type!==type) break;
+    amt=carry;
+  }
   updateMissionHUD();
 }
 function updateMissionHUD(){
@@ -1661,8 +1673,8 @@ function spawnObstacle(lane,z,type){
 }
 function spawnRow(z){
   const lanes=[-1,0,1].sort(()=>Math.random()-0.5);
-  const maxBlocked = G.loop>=3 && Math.random()<0.55 ? 2 : 1;
-  const blocked = lanes.slice(0, maxBlocked===2?2:(Math.random()<0.3?2:1));
+  const maxBlocked = G.loop>=3 && Math.random()<0.55 ? 2 : 1; // santa8 fair: loop1-2 single, free lane always
+  const blocked = lanes.slice(0, maxBlocked);
   const freeLane = lanes.find(l=>!blocked.includes(l));
   const types=['low'];
   if(G.loop>=2) types.push('gap','tall');
@@ -1685,7 +1697,7 @@ function spawnRow(z){
 }
 function spawnGate(){
   G.gateActive=true; G.gatePassed=false;
-  G.gateZ=-(speedForLoop(G.loop)*8.1);
+  G.gateZ=-(speedForLoop(G.loop)*8.15); // santa8 passes at timer 1.85
   gate.visible=true; gate.position.set(0,0,G.gateZ);
 }
 
@@ -1734,7 +1746,7 @@ function startRewind(){
     floater('◆ BANKED +'+bonus+' · TERSIMPAN',50,34,'#ffc45e',22);
     G.unbanked=0;
   }
-  G.combo=0;
+  G.combo=0; G.comboT=0; G.nearChain=0; G.nearChainT=0;
   G.paletteFrom=(G.loop-1)%DISTRICTS.length;
   G.paletteTo=G.loop%DISTRICTS.length;
   G.paletteT=0;
@@ -1877,6 +1889,8 @@ function update(dt){
         setTimeout(()=>$('countNum').style.opacity=0,420); }
     }
     if(G.timer<=0){ G.timer=0; startRewind(); }
+    if(G.combo>0){ G.comboT-=dt; if(G.comboT<=0){G.combo=0;updateHUD();} }
+    if(G.nearChain>0){ G.nearChainT-=dt; if(G.nearChainT<=0)G.nearChain=0; }
     if(G.invuln>0) G.invuln-=dt;
     if(G.coyote>0) G.coyote-=dt;
     if(G.jumpBuffer>0){ G.jumpBuffer-=dt; if(G.grounded){ G.jumpBuffer=0; doJump(); } }
@@ -2063,7 +2077,9 @@ function update(dt){
     }
     // gate
     if(G.gateActive){
-      G.gateZ+=worldSpeed*dt; gate.position.z=G.gateZ;
+      // santa8: gate anchored to loop clock — stumble/slow-mo cannot make it miss the loop
+      G.gateZ=G.gatePassed?G.gateZ+worldSpeed*dt:-speedForLoop(G.loop)*Math.max(0,G.timer-1.85);
+      gate.position.z=G.gateZ;
       gate.rotation.y=Math.sin(elapsed*2)*0.03;
       if(!G.gatePassed && G.gateZ>=0){
         G.gatePassed=true; G.gates++; missionProgress('gate');
@@ -2077,7 +2093,7 @@ function update(dt){
     // obstacles
     obstacles.forEach(o=>{
       if(!o.active) return;
-      o.z+=worldSpeed*dt;
+      const prevZ=o.z; o.z+=worldSpeed*dt; // santa8 swept collision
       let ox=o.lane*CFG.laneX;
       if(o.type==='move') ox=Math.sin(elapsed*1.5+o.phase)*CFG.laneX;
       if(o.fall>0){ o.fall+=dt*2.6; o.grp.rotation.x=-Math.min(1.35,o.fall);
@@ -2089,7 +2105,7 @@ function update(dt){
       if(!o.passed && o.z>0.6){
         o.passed=true;
         if(!o.hit && Math.abs(ox-G.px)>=0.92 && Math.abs(ox-G.px)<1.85 && G.invuln<=0){
-          G.nearMisses++; G.nearChain++; G.combo++;
+          G.nearMisses++; G.nearChain++; G.nearChainT=4; G.combo++; G.comboT=5;
           const nmBonus=25*comboMul()+(G.nearChain>=3?50:0); G.score+=nmBonus;
           G.slowmo=0.34; missionProgress('near'); missionProgress('combo',0);
           if(G.combo>=14) missionProgress('combo',14);
@@ -2098,7 +2114,7 @@ function update(dt){
           updateHUD();
         }
       }
-      if(!o.hit && G.invuln<=0 && sameLane && dz<0.62){
+      if(!o.hit && G.invuln<=0 && sameLane && prevZ<0.62 && o.z>-0.62){
         const jumpable=(o.type==='low'||o.type==='gap');
         const clear=jumpable ? G.py>0.78 : G.py>2.75;
         if(!clear){ o.fall=0.01; stumble(o); }
@@ -2116,7 +2132,7 @@ function update(dt){
         s.x+=dx*pull; s.y+=dy*pull; s.z+=dz2*pull;
       }
       if(d2<0.72){
-        s.active=false; G.unbanked++; G.combo++; G.score+=15*comboMul();
+        s.active=false; G.unbanked++; G.combo++; G.comboT=5; G.score+=15*comboMul();
         missionProgress('shards'); if(G.combo>=14) missionProgress('combo',14);
         Audio3.shard(G.combo);
         burst(s.x,s.y,s.z,7,1.7,2.2);
@@ -2258,7 +2274,11 @@ window.__QA__={
   spawnObs:(lane,z,type)=>spawnObstacle(lane,z,type),
   spawnShardAt:(lane,y,z)=>spawnShard(lane*CFG.laneX,y,z),
   mission:()=>G.mission?{type:G.mission.type,progress:G.mission.progress,need:G.mission.need}:null,
-  comboMul:()=>comboMul(), setCombo:n=>{G.combo=n;updateHUD();},
+  comboMul:()=>comboMul(), setCombo:n=>{G.combo=n;G.comboT=5;updateHUD();},
+  logic:()=>({combo:G.combo,comboT:+G.comboT.toFixed(2),nearChain:G.nearChain,gateZ:+G.gateZ.toFixed(2),gatePassed:G.gatePassed,timer:+G.timer.toFixed(2)}),
+  forceMission:(type,progress=0)=>{const t=MISSION_TYPES.find(x=>x.type===type);G.mission={...t,progress,done:false};updateMissionHUD();return window.__QA__.mission();},
+  missionProgress:(t,a)=>{missionProgress(t,a);return window.__QA__.mission();},
+  spawnRow:z=>spawnRow(z), clearField:()=>clearField(),
   progression:()=>({totalBanked:save.totalBanked,missionsDone:save.missionsDone,
     districtUnlocked:save.districtUnlocked,lang:save.lang,vol:save.vol}),
   renderOnce:()=>{renderer.render(scene,camera);return window.__QA__.metrics();},

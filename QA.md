@@ -223,3 +223,8 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
 
 ## santa7 (30 Des 2026)
 Fix kekurangan playtest HP: auto-quality jadi pill kecil kanan (banner tidak menutup jalur, banner 16.5% lebih kecil), menu HUD disembunyikan + teks ringkas + Santa terlihat penuh, HUD ringkas, FPS pill debug selalu tampil, swipe langsung di pointermove (terbukti vy=10.8 py=0.47), MED stabil pr1.1 scale awal 0.9 probe 4dtk threshold 33ms. QA error 0 (run penuh), LOW 26.826/78, MED 52.618/116, ULTRA 52.638/126. Skor 88/90 Muse +0/10 (UX naik; kota stylized + FPS HP asli gap).
+
+## santa8 visual+logika (30 Des 2026)
+Visual: fasad muted/weathering/interior depth, pinus tekstur jarum 512 15k stroke 5 tier vertex snow, snow road roughnessMap. Kota masih stylized (bukan photoreal penuh).
+Logika terbukti QA error 0: gate anchored timer (pass timer1.75 gates1), combo mission peak selesai, bank overflow carry, combo/chain decay 5/4dtk, spawn loop1-2 max1 blocked free lane, swept collision anti-tunnel.
+LOW 26.826/78 MED 52.618/116 ULTRA 52.638/126. Skor 89/90 Muse+0/10 (Stabilitas15 Logika15 Visual14 Gameplay20 Audio9 UX15). Gap: kota stylized, audio/FPS HP asli.
