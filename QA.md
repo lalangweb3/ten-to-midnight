@@ -29,3 +29,18 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
 - Skor jujur: 76/90 Muse (Visual 11→13) + 0/10 Kunci Manusia = 76/100.
   Kekurangan: karakter primitif, fasad berulang, awan masih sederhana,
   endless-only. Belum publish/submit.
+
+## Real3 chase-90 (30 Des 2026, perintah Yoga kejar 90/90 + movie-look)
+- CC0 photo PBR Poly Haven (asphalt/brick/beige/bark/concrete, 512px,
+  assets/tex 704KB), water shader canals, noise-displaced rocks,
+  falling leaves, grade soft-light, emissive lanterns.
+- Gameplay: missions (5 tipe, daily seed+progression), combo multiplier
+  x2/x3, near-miss chain bonus, district unlock totalBanked, onboarding.
+- Audio: pad chord + sparkle arp, footsteps, clock bell, birdsong,
+  mission jingle, volume slider persisted. UX: EN/ID toggle, mission HUD.
+- QA qa-real3/qa-quick: error 0 (setelah fix Audio3.step shadow bug),
+  gate=1, banked progression 20, comboMul x3, overlap 0px 3 viewport,
+  q-low 29.768 tris / 118 calls (batas 30k/120), ACES+env+probe.
+- Skor jujur: 81/90 Muse + 0/10 Kunci Manusia. BUKAN 90: karakter
+  prosedural bukan rigged .glb, pohon/gedung stylized low-poly bukan
+  photorealistic, FPS/sentuh/audio HP asli belum terbukti.

@@ -1,0 +1,55 @@
+{
+  "photoTex": {
+    "asphalt": false,
+    "brick": false,
+    "bark": false,
+    "water": true,
+    "rocks": 12,
+    "leaves": 170
+  },
+  "mission": {
+    "type": "gate",
+    "progress": 0,
+    "need": 2
+  },
+  "afterGate": {
+    "state": "playing",
+    "loop": 1,
+    "timer": 9.28,
+    "score": 315,
+    "lane": 1,
+    "px": 2.16,
+    "py": 1.69,
+    "unbanked": 0,
+    "banked": 0,
+    "gates": 1,
+    "nearMisses": 0,
+    "stumbles": 0,
+    "speed": 13.5,
+    "activeObstacles": 0,
+    "activeShards": 0
+  },
+  "progression": {
+    "totalBanked": 20,
+    "missionsDone": 0,
+    "districtUnlocked": 1,
+    "lang": "en",
+    "vol": 0.9
+  },
+  "metrics_low": {
+    "triangles": 29768,
+    "calls": 118,
+    "fps": 32.5,
+    "tier": "low",
+    "pixelRatio": 1,
+    "toneMapping": "ACES",
+    "exposure": 1.18,
+    "env": true,
+    "probeReady": true,
+    "reflective": 49,
+    "roadClearcoat": 0.32,
+    "bldRoughMap": true
+  },
+  "consoleErrors": [],
+  "errorCount": 0
+}

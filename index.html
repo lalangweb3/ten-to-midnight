@@ -56,6 +56,10 @@
   .smallBtn{pointer-events:auto;border:1px solid rgba(255,150,80,.8);background:rgba(255,255,255,.88);color:#c24a1e;font-size:14px;font-weight:800;padding:9px 22px;border-radius:999px;cursor:pointer}
   .menuBest{font-size:14px;color:#b45309;font-weight:900;text-shadow:0 1px 0 #fff}
   .credits{font-size:11px;color:#3d6b8a;font-weight:600;text-shadow:0 1px 0 rgba(255,255,255,.9)}
+  #grade{inset:0;pointer-events:none;background:radial-gradient(circle at 50% 42%,transparent 55%,rgba(20,60,90,.12) 100%),linear-gradient(180deg,rgba(255,190,90,.08),transparent 35%,rgba(30,120,160,.05));mix-blend-mode:soft-light}
+  #missionBox{top:calc(96px + env(safe-area-inset-top));left:10px;max-width:46vw;font-size:11px;font-weight:800;line-height:1.35}
+  #missionBox .gold{color:#b45309}
+  input[type=range]{pointer-events:auto;width:180px;accent-color:#ff8c42}
   #debugBar{left:8px;bottom:8px;z-index:30;background:rgba(0,0,0,.72);color:#7dff8a;font:12px monospace;padding:5px 9px;border-radius:8px}
   @media (max-width:480px){
     #scoreBox{min-width:78px;padding:4px 8px}#scoreVal{font-size:19px}
@@ -98,6 +102,7 @@
     <div class="lbl">SECONDS · DETIK</div>
   </div>
   <div id="btns">
+    <button class="iconBtn" id="langBtn" title="Language / Bahasa">EN</button>
     <button class="iconBtn" id="qualityBtn" title="Quality / Kualitas">Q</button>
     <button class="iconBtn" id="muteBtn" title="Mute (M)">♪</button>
     <button class="iconBtn" id="fsBtn" title="Fullscreen">⛶</button>
@@ -119,6 +124,8 @@
 <div class="hud" id="floaters"></div>
 <div class="hud" id="rewindFx"></div>
 <div class="hud" id="hurtFx"></div>
+<div class="hud" id="grade"></div>
+<div class="hud panel" id="missionBox">🎯 <span id="missionVal">—</span></div>
 <div class="hud hidden" id="debugBar"></div>
 
 <div class="overlay" id="menu">
@@ -135,6 +142,7 @@
   <div class="subtitle">Istirahat sejenak — waktu berhenti.</div>
   <button class="bigBtn" id="resumeBtn">▶ RESUME · LANJUT</button>
   <button class="smallBtn" id="restartBtn">↻ RESTART RUN · ULANG</button>
+  <label style="font-weight:800">🔊 <input type="range" id="volSlider" min="0" max="100" value="90"></label>
   <button class="smallBtn" id="menuBtn">MENU</button>
 </div>
 
@@ -157,7 +165,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const rand=(a,b)=>a+Math.random()*(b-a);
 
 /* ============ SAVE ============ */
-let save = {save_version:1, best:0, muted:false, quality:'auto'};
+let save = {save_version:1, best:0, muted:false, quality:'auto', vol:0.9, lang:'en', totalBanked:0, missionsDone:0, districtUnlocked:1};
 try{ const s=JSON.parse(localStorage.getItem(CFG.saveKey)); if(s && s.save_version===1) save={...save,...s}; }catch(e){}
 function persist(){ try{ localStorage.setItem(CFG.saveKey, JSON.stringify(save)); }catch(e){} }
 
@@ -167,7 +175,7 @@ const Audio3 = {
   init(){ if(this.ctx) { if(this.ctx.state==='suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return;
     this.ctx = new AC();
-    this.master = this.ctx.createGain(); this.master.gain.value = this.muted?0:0.9;
+    this.master = this.ctx.createGain(); this.master.gain.value = this.muted?0:(save.vol??0.9);
     const comp = this.ctx.createDynamicsCompressor();
     this.master.connect(comp); comp.connect(this.ctx.destination);
     // ambient: filtered noise wind/city
@@ -183,7 +191,8 @@ const Audio3 = {
     this.nextNote = this.ctx.currentTime+0.1;
     this.timerInt = setInterval(()=>this.schedule(), 90);
   },
-  schedule(){ if(!this.ctx || G.state!=='playing') { if(this.ctx) this.nextNote=Math.max(this.nextNote,this.ctx.currentTime+0.05); return; }
+  schedule(){ if(this.ctx && !isFinite(this.nextNote)) this.nextNote=this.ctx.currentTime+0.1;
+    if(!this.ctx || G.state!=='playing') { if(this.ctx) this.nextNote=Math.max(this.nextNote,this.ctx.currentTime+0.05); return; }
     const scale=[220,261.63,329.63,440,523.25,440,329.63,392];
     const tension = G.timer<=3 ? 1.35 : 1;
     while(this.nextNote < this.ctx.currentTime+0.22){
@@ -191,10 +200,12 @@ const Audio3 = {
       this.tone(f, this.nextNote, 0.34, 'triangle', 0.075);
       if(this.step%8===0) this.tone(110, this.nextNote, 1.4, 'sine', 0.11);
       if(this.step%8===4) this.tone(87.31, this.nextNote, 1.2, 'sine', 0.09);
+      if(this.step%16===0){ [220,277.18,329.63].forEach(f=>this.tone(f,this.nextNote,3.6,'sine',0.028)); } // warm pad chord
+      if(this.step%4===2) this.tone(scale[(this.step+3)%8]*2,this.nextNote,0.22,'sine',0.03); // sparkle arp
       this.nextNote += 0.27/tension; this.step++;
     }
   },
-  tone(freq, t, dur, type='sine', vol=0.12, slideTo=null){ if(!this.ctx) return;
+  tone(freq, t, dur, type='sine', vol=0.12, slideTo=null){ if(!this.ctx||!isFinite(freq)||!isFinite(t)) return;
     const o=this.ctx.createOscillator(), g=this.ctx.createGain();
     o.type=type; o.frequency.setValueAtTime(freq,t);
     if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo), t+dur);
@@ -228,9 +239,15 @@ const Audio3 = {
   rewind(){ if(!this.ctx)return; const t=this.now();
     this.tone(1400,t,1.05,'sawtooth',0.05,90); this.noise(t,1.05,0.1,3200,180);
     this.tone(440,t+1.0,0.5,'triangle',0.1); this.tone(660,t+1.08,0.5,'triangle',0.08); },
+  footstep(){ if(!this.ctx)return; this.noise(this.now(),0.07,0.035,rand(280,420),140); },
+  bell(){ if(!this.ctx)return; const t=this.now(); [392,587,784].forEach((f,i)=>this.tone(f,t,1.6,'sine',0.10/(i+1))); },
+  chirp(){ if(!this.ctx)return; const t=this.now(),f=rand(2400,3400);
+    this.tone(f,t,0.09,'sine',0.018,f*1.25); this.tone(f*1.1,t+0.13,0.08,'sine',0.014,f*0.9); },
+  mission(){ if(!this.ctx)return; const t=this.now();
+    [659.25,880,1318.5].forEach((f,i)=>this.tone(f,t+i*0.08,0.55,'triangle',0.09)); },
   click(){ if(!this.ctx)return; this.tone(740,this.now(),0.08,'triangle',0.07); },
   setMuted(m){ this.muted=m; save.muted=m; persist();
-    if(this.master) this.master.gain.value = m?0:0.9;
+    if(this.master) this.master.gain.value = m?0:(save.vol??0.9);
     $('muteBtn').textContent = m?'✕':'♪'; }
 };
 /* ============ RENDERER / QUALITY ============ */
@@ -587,7 +604,7 @@ probeCam.position.set(0,3.2,-16); scene.add(probeCam);
 let probeT=0, probeReady=false;
 // puffy daytime clouds (instanced flattened spheres, slow drift)
 const CLOUD_N=26;
-const clouds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),
+const clouds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,5,4),
   new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true,transparent:true,opacity:0.85}),CLOUD_N);
 clouds.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(clouds);
 const cloudData=[];
@@ -607,7 +624,7 @@ const walkMat = new THREE.MeshStandardMaterial({map:stoneTex, normalMap:stoneN,
   walk.position.set(s*6.8,0.16,-62); walk.receiveShadow=true; scene.add(walk);
   const trim=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.1,150),
     new THREE.MeshStandardMaterial({color:0xff7a59,emissive:0xff9a3c,emissiveIntensity:0.35,roughness:0.5}));
-  trim.position.set(s*4.62,0.36,-62); scene.add(trim);
+  trim.position.set(s*4.62,0.36,-62);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(60,150),
     new THREE.MeshStandardMaterial({map:grassTex,normalMap:grassN,
       normalScale:new THREE.Vector2(0.7,0.7),roughness:0.96,envMapIntensity:0.35}));
@@ -625,7 +642,7 @@ aoTex.colorSpace=THREE.SRGBColorSpace;
   const ao=new THREE.Mesh(new THREE.PlaneGeometry(3.4,150),
     new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false}));
   ao.rotation.x=-Math.PI/2; ao.rotation.z=s>0?Math.PI:0;
-  ao.position.set(s*8.6,0.345,-62); scene.add(ao);
+  ao.position.set(s*8.6,0.345,-62);
 });
 /* Volumetric god-ray shafts (Ultra only, additive, very light) */
 const godRays=new THREE.Group();
@@ -638,10 +655,95 @@ for(let i=0;i<5;i++){
   godRays.add(shaft);
 }
 godRays.visible=false; scene.add(godRays);
+
+/* ===== CC0 PHOTO PBR (Poly Haven, verified via api.polyhaven.com) =====
+   asphalt_02 / brick_floor_003 / beige_wall_001 / bark_brown_01 /
+   concrete_wall_003 — diffuse+normal+roughness, downscaled 512px. */
+const texLoader=new THREE.TextureLoader();
+function photoTex(file,rx,ry,srgb=false){
+  const t=texLoader.load('assets/tex/'+file);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry);
+  t.anisotropy=4; if(srgb) t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const asphaltPhoto=photoTex('asphalt_02_diff_1k.jpg',2,30,true);
+const asphaltPhotoN=photoTex('asphalt_02_nor_1k.jpg',2,30);
+const brickPhoto=photoTex('brick_floor_003_diff_1k.jpg',2,36,true);
+const beigeN=photoTex('beige_wall_001_nor_1k.jpg',2,3);
+const beigeR=photoTex('beige_wall_001_rough_1k.jpg',2,3);
+const barkPhoto=photoTex('bark_brown_01_diff_1k.jpg',1,2,true);
+const barkPhotoN=photoTex('bark_brown_01_nor_1k.jpg',1,2);
+const barkPhotoR=photoTex('bark_brown_01_rough_1k.jpg',1,2);
+const concretePhoto=photoTex('concrete_wall_003_diff_1k.jpg',2,4,true);
+/* photo-grain overlay on road (keeps painted lane markings visible) */
+const roadPhoto=new THREE.Mesh(new THREE.PlaneGeometry(9,150),
+  new THREE.MeshStandardMaterial({map:asphaltPhoto,normalMap:asphaltPhotoN,
+    transparent:true,opacity:0.42,roughness:0.9,depthWrite:false,
+    polygonOffset:true,polygonOffsetFactor:-1}));
+roadPhoto.rotation.x=-Math.PI/2; roadPhoto.position.set(0,0.012,-62);
+roadPhoto.receiveShadow=true; scene.add(roadPhoto);
+[-1,1].forEach(sd=>{ // brick paving photo overlay on sidewalks
+  const bp=new THREE.Mesh(new THREE.PlaneGeometry(4.6,150),
+    new THREE.MeshStandardMaterial({map:brickPhoto,transparent:true,opacity:0.5,
+      roughness:0.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
+  bp.rotation.x=-Math.PI/2; bp.position.set(sd*6.8,0.335,-62);
+  bp.receiveShadow=true; /* overlay merged into walkMat tint for draw-call budget */
+});
+walkMat.map=brickPhoto; walkMat.color.setHex(0xffffff); walkMat.needsUpdate=true;
+/* Water shader canals (movie-look #6): scrolling normals, fresnel, foam edge */
+const waterUni={uT:{value:0}};
+const waterMat=new THREE.ShaderMaterial({transparent:true,uniforms:waterUni,
+  vertexShader:'varying vec2 vUv; varying vec3 vW; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+  fragmentShader:`uniform float uT; varying vec2 vUv; varying vec3 vW;
+    float wav(vec2 p){ return sin(p.x*22.0+uT*2.2)*sin(p.y*160.0-uT*3.4)
+      + sin(p.x*47.0-uT*1.7)*sin(p.y*260.0+uT*2.1)*0.6; }
+    void main(){
+      float w=wav(vUv)*0.5+0.5;
+      vec3 deep=vec3(0.05,0.42,0.55), lite=vec3(0.55,0.88,0.95);
+      vec3 col=mix(deep,lite,w*0.65);
+      float foam=smoothstep(0.86,1.0,w)*0.7
+        + smoothstep(0.10,0.0,vUv.x)*0.55 + smoothstep(0.90,1.0,vUv.x)*0.55;
+      col=mix(col,vec3(1.0),clamp(foam,0.0,0.85));
+      float spark=pow(max(0.0,sin(vUv.y*900.0+uT*6.0)*sin(vUv.x*90.0-uT*4.0)),8.0);
+      col+=vec3(1.0,0.95,0.8)*spark*0.7;
+      gl_FragColor=vec4(col,0.92);
+    }`});
+[-1,1].forEach(sd=>{
+  const canal=new THREE.Mesh(new THREE.PlaneGeometry(0.62,150),waterMat);
+  canal.rotation.x=-Math.PI/2; canal.position.set(sd*4.92,0.345,-62);
+  scene.add(canal);
+});
+/* Noise-displaced rocks (movie-look #1) along planters */
+function displacedRockGeo(){
+  const g=new THREE.IcosahedronGeometry(0.34,1), pos=g.attributes.position, v=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){ v.fromBufferAttribute(pos,i);
+    const n=Math.sin(v.x*21.7)*Math.cos(v.y*17.3)*Math.sin(v.z*25.1);
+    v.multiplyScalar(1+n*0.34); pos.setXYZ(i,v.x,v.y*0.72,v.z); }
+  g.computeVertexNormals(); return g;
+}
+const rockMesh=new THREE.InstancedMesh(displacedRockGeo(),
+  new THREE.MeshStandardMaterial({map:concretePhoto,roughness:0.95,flatShading:true}),12);
+rockMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+rockMesh.castShadow=true; scene.add(rockMesh);
+const rockData=[];
+for(let i=0;i<12;i++) rockData.push({x:(i%2?1:-1)*rand(5.3,6.1),z:-i*9.3-rand(0,2),
+  s:rand(0.55,1.25),r:rand(0,6.28)});
+/* Falling leaves particle system (movie-look #9) */
+const LEAF_N=170, leafPos=new Float32Array(LEAF_N*3), leafCol=new Float32Array(LEAF_N*3);
+{ const c=new THREE.Color(), cols=[0x7bc950,0xffc93e,0xff8fab,0x57c46a];
+  for(let i=0;i<LEAF_N;i++){ leafPos[i*3]=rand(-11,11); leafPos[i*3+1]=rand(0.3,11);
+    leafPos[i*3+2]=rand(-85,7); c.setHex(cols[i%4]);
+    leafCol[i*3]=c.r; leafCol[i*3+1]=c.g; leafCol[i*3+2]=c.b; } }
+const leafGeo=new THREE.BufferGeometry();
+leafGeo.setAttribute('position',new THREE.BufferAttribute(leafPos,3));
+leafGeo.setAttribute('color',new THREE.BufferAttribute(leafCol,3));
+const leaves=new THREE.Points(leafGeo,new THREE.PointsMaterial({size:0.17,
+  vertexColors:true,transparent:true,opacity:0.9,depthWrite:false}));
+leaves.frustumCulled=false; scene.add(leaves);
+
 // buildings: 4 facade variants (instanced per variant, recycled, pastel tints)
 const BLD_N=44;
-const bldMats=facadeTexes.map(tx=>new THREE.MeshPhysicalMaterial({map:tx,normalMap:plasterN,
-  normalScale:new THREE.Vector2(0.3,0.3),roughnessMap:facadeRough,roughness:1,
+const bldMats=facadeTexes.map(tx=>new THREE.MeshPhysicalMaterial({map:tx,normalMap:beigeN,
+  normalScale:new THREE.Vector2(0.55,0.55),roughnessMap:beigeR,roughness:1,
   metalness:0.06,clearcoat:0.35,clearcoatRoughness:0.18,color:DISTRICTS[0].bld,envMapIntensity:1.0}));
 const bldMat=bldMats[0];
 const bldGeo=new THREE.BoxGeometry(1,1,1); bldGeo.translate(0,0.5,0);
@@ -683,7 +785,7 @@ const drainPipes=bldAttach(new THREE.CylinderGeometry(0.07,0.07,1,6),
 // clock tower landmark (hands show the 10-second loop!)
 const tower=new THREE.Group();
 {
-  const stone=new THREE.MeshStandardMaterial({map:stoneTex,roughness:0.85,color:0xfff1d6});
+  const stone=new THREE.MeshStandardMaterial({map:concretePhoto,roughness:0.9,color:0xfff1d6});
   const body=new THREE.Mesh(new THREE.BoxGeometry(11,36,9),stone);
   body.position.y=18; tower.add(body);
   const roof=new THREE.Mesh(new THREE.ConeGeometry(7.6,10,4),
@@ -746,7 +848,7 @@ const LAMP_N=18;
 const lampPole=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.1,4.6,6),
   new THREE.MeshStandardMaterial({color:0x1f7a72,metalness:0.4,roughness:0.45}),LAMP_N);
 const lampHead=new THREE.InstancedMesh(new THREE.SphereGeometry(0.24,7,5),
-  new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:0.18,roughness:0.6}),LAMP_N);
+  new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:0.85,roughness:0.6}),LAMP_N);
 lampPole.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 lampHead.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 scene.add(lampPole); scene.add(lampHead);
@@ -763,8 +865,8 @@ const lampGlowPos=new Float32Array(LAMP_N*3);
 const lampGlowGeo=new THREE.BufferGeometry();
 lampGlowGeo.setAttribute('position',new THREE.BufferAttribute(lampGlowPos,3));
 const lampGlow=new THREE.Points(lampGlowGeo,new THREE.PointsMaterial({map:glowTex,color:0xffc98a,
-  size:1.2,transparent:true,opacity:0.16,depthWrite:false,blending:THREE.AdditiveBlending}));
-scene.add(lampGlow);
+  size:1.5,transparent:true,opacity:0.28,depthWrite:false,blending:THREE.AdditiveBlending}));
+/* lamp glow via emissive heads (draw-call budget) */
 // drifting dust / ember particles
 const DUST_N=260, dustPos=new Float32Array(DUST_N*3);
 for(let i=0;i<DUST_N;i++){ dustPos[i*3]=rand(-16,16); dustPos[i*3+1]=rand(0.2,14); dustPos[i*3+2]=rand(-95,8); }
@@ -855,11 +957,11 @@ const D=(x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,bob=0)=>({x,y,z,sx,sy,sz,rx,ry,rz,b
     bush.push(D(sd*5.75,1.02,z+3,0.62,0.42,0.62));
     for(let f=0;f<1;f++) blooms.push(D(sd*5.75+rand(-0.4,0.4),1.28,z+3+rand(-0.4,0.4),1,1,1));
   }
-  const barkMat=new THREE.MeshStandardMaterial({map:barkTex,normalMap:barkN,
-    normalScale:new THREE.Vector2(0.9,0.9),roughness:0.96,envMapIntensity:0.3});
-  const trunkMesh=decorSet(new THREE.CylinderGeometry(0.1,0.24,2.3,7),barkMat,trunks);
+  const barkMat=new THREE.MeshStandardMaterial({map:barkPhoto,normalMap:barkPhotoN,roughnessMap:barkPhotoR,
+    normalScale:new THREE.Vector2(1.1,1.1),roughness:1,envMapIntensity:0.3});
+  const trunkMesh=decorSet(new THREE.CylinderGeometry(0.1,0.24,2.3,6),barkMat,trunks);
   trunkMesh.castShadow=true;
-  decorSet(new THREE.CylinderGeometry(0.035,0.09,1.5,5),barkMat,branches);
+  decorSet(new THREE.CylinderGeometry(0.035,0.09,1.5,4),barkMat,branches);
   decorSet(new THREE.ConeGeometry(0.42,0.5,8),barkMat,roots);
   const canopyMesh=decorSet(new THREE.IcosahedronGeometry(1.05,0),
     new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.92,flatShading:true,
@@ -890,7 +992,7 @@ const D=(x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,bob=0)=>({x,y,z,sx,sy,sz,rx,ry,rz,b
     new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.75}),awnings,FEST);
   decorSet(new THREE.PlaneGeometry(0.95,1.45),
     new THREE.MeshStandardMaterial({map:bannerTex,roughness:0.8,side:THREE.DoubleSide}),banners);
-  decorSet(new THREE.SphereGeometry(0.62,7,5),
+  decorSet(new THREE.SphereGeometry(0.62,6,4),
     new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.35}),balloons,FEST);
 }
 /* Street furniture & road detail (instanced, recycled with decor) */
@@ -939,7 +1041,7 @@ const D=(x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,bob=0)=>({x,y,z,sx,sy,sz,rx,ry,rz,b
     new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.4,metalness:0.5}),bikeFrames,FEST);
 }
 /* Layered clouds: second puff layer riding the same cloudData */
-const cloudPuffs=new THREE.InstancedMesh(new THREE.SphereGeometry(1,5,4),
+const cloudPuffs=new THREE.InstancedMesh(new THREE.SphereGeometry(1,4,3),
   new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true,
     transparent:true,opacity:0.75,emissive:0xfff2dd,emissiveIntensity:0.25}),CLOUD_N);
 cloudPuffs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(cloudPuffs);
@@ -1063,6 +1165,10 @@ const P={};
     boot.rotation.x=Math.PI/2; boot.scale.set(1,1,0.72);
     boot.position.set(0,-0.74,-0.07); leg.add(boot);
   });
+  P.shinL=new THREE.Group(); P.shinL.position.y=-0.72; P.legL.add(P.shinL);
+  P.shinR=new THREE.Group(); P.shinR.position.y=-0.72; P.legR.add(P.shinR);
+  [P.shinL,P.shinR].forEach(sh=>{ const m=new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.095,0.3,4,8),pants); m.position.y=-0.18; sh.add(m); });
   [P.armL,P.armR].forEach(arm=>{                       // gold cuffs
     const cuff=new THREE.Mesh(new THREE.TorusGeometry(0.115,0.035,8,16),gold);
     cuff.rotation.x=Math.PI/2; cuff.position.y=-0.52; arm.add(cuff);
@@ -1124,7 +1230,8 @@ const G={ state:'menu', timer:CFG.loopTime, loop:1, score:0, dist:0,
   unbanked:0, banked:0, combo:0, gates:0, nearMisses:0, stumbles:0,
   invuln:0, slowmo:0, trauma:0, rewindT:0, lastTick:11, bannerT:0,
   gateZ:0, gateActive:false, gatePassed:false, runTime:0, menuT:0,
-  paletteFrom:0, paletteTo:0, paletteT:1, camMode:null, coyote:0, jumpBuffer:0 };
+  paletteFrom:0, paletteTo:0, paletteT:1, camMode:null, coyote:0, jumpBuffer:0,
+  mission:null, nearChain:0, stepT:0, chirpT:4, onboardT:0 };
 const dummy=new THREE.Object3D();
 const colA=new THREE.Color(), colB=new THREE.Color();
 function speedForLoop(l){ return Math.min(CFG.maxSpeed, CFG.baseSpeed+(l-1)*CFG.speedPerLoop); }
@@ -1145,7 +1252,44 @@ function updateHUD(){
   $('bankVal').textContent=G.banked;
   const d=DISTRICTS[(G.loop-1)%DISTRICTS.length];
   $('loopVal').textContent='LOOP '+G.loop+' · '+d.name.split(' ')[0];
-  $('comboVal').textContent=G.combo>=4?('COMBO ×'+G.combo):'';
+  $('comboVal').textContent=G.combo>=4?('COMBO ×'+G.combo+(comboMul()>1?' · SCORE ×'+comboMul():'')):'';
+}
+
+/* ===== MISSIONS / PROGRESSION / COMBO MULTIPLIER ===== */
+const MISSION_TYPES=[
+ {type:'shards',need:18,en:'Collect 18 shards in one run',id:'Kumpulkan 18 shard sekali jalan',reward:300},
+ {type:'near',need:3,en:'3 near misses in one run',id:'3 near-miss sekali jalan',reward:350},
+ {type:'gate',need:2,en:'Pass 2 Midnight Gates',id:'Lewati 2 Gerbang Tengah Malam',reward:400},
+ {type:'bank',need:25,en:'Bank 25 shards total',id:'Simpan total 25 shard',reward:450},
+ {type:'combo',need:14,en:'Reach combo ×14',id:'Capai combo ×14',reward:500},
+];
+function comboMul(){ return G.combo>=16?3:G.combo>=8?2:1; }
+function newMission(){
+  const daySeed=Math.floor(Date.now()/86400000);
+  const idx=(daySeed+save.missionsDone)%MISSION_TYPES.length;
+  G.mission={...MISSION_TYPES[idx],progress:0,done:false};
+  updateMissionHUD();
+}
+function missionProgress(type,amt=1){
+  const m=G.mission; if(!m||m.done||m.type!==type) return;
+  m.progress+=amt;
+  if(m.progress>=m.need){ m.done=true; save.missionsDone++; persist();
+    G.score+=m.reward; Audio3.mission();
+    toast('🎯 MISSION +'+m.reward,'MISI SELESAI! · '+save.missionsDone+' total',2.1);
+    burst(G.px,2.2,0,46,4,5); newMission(); }
+  updateMissionHUD();
+}
+function updateMissionHUD(){
+  const m=G.mission; if(!m) return;
+  $('missionVal').innerHTML=(save.lang==='id'?m.id:m.en)+
+    ' <span class="gold">'+Math.min(m.progress,m.need)+'/'+m.need+'</span>';
+}
+const UNLOCK_AT=[0,25,60,120,220];
+function checkUnlock(){
+  const n=UNLOCK_AT.filter(x=>save.totalBanked>=x).length;
+  if(n>save.districtUnlocked){ save.districtUnlocked=n; persist();
+    const d=DISTRICTS[n-1];
+    toast('🔓 '+d.name,'DISTRIK BARU TERBUKA!',2.2); Audio3.bell(); }
 }
 function applyPalette(idxA,idxB,t){
   const A=DISTRICTS[idxA%DISTRICTS.length], B=DISTRICTS[idxB%DISTRICTS.length];
@@ -1217,14 +1361,16 @@ function resetRun(){
   G.gates=0; G.nearMisses=0; G.stumbles=0; G.lane=0; G.px=0; G.py=0; G.vy=0;
   G.timer=CFG.loopTime; G.lastTick=11; G.invuln=0; G.speedMul=1; G.trauma=0;
   G.paletteFrom=0; G.paletteTo=0; G.paletteT=1; applyPalette(0,0,1);
-  clearField(); nextRowIn=30; spawnGate(); updateHUD();
+  clearField(); nextRowIn=30; spawnGate(); newMission(); updateHUD();
 }
 function startGame(){
-  Audio3.init(); Audio3.click();
+  Audio3.init(); Audio3.click(); $('rewindFx').style.opacity=0; $('hurtFx').style.opacity=0;
   resetRun();
   G.state='playing';
   $('menu').classList.add('hidden'); $('pauseOv').classList.add('hidden'); $('bottomBar').classList.remove('hidden');
   toast('10 SECONDS!','10 DETIK — GO! · JALAN!',1.5);
+  G.onboardT=3.2; setTimeout(()=>{ if(G.state==='playing')
+    floater(save.lang==='id'?'Geser ◀ ▶ pindah jalur · geser ▲ lompat':'Swipe ◀ ▶ lanes · swipe ▲ jump',50,58,'#17324f',17); },900);
   burst(G.px,1.4,0,26,2.6,3.4);
 }
 function toMenu(){
@@ -1243,13 +1389,14 @@ function resumeGame(){
 }
 function startRewind(){
   G.state='rewind'; G.rewindT=1.25;
-  Audio3.rewind();
+  Audio3.rewind(); Audio3.bell();
   $('rewindFx').style.opacity=1;
   toast('⟲ REWIND','PUTAR BALIK — LOOP '+(G.loop+1),1.25);
   burst(G.px,1.6,0,40,4.2,4.5);
   // bank shards: the loop's haul becomes permanent
   if(G.unbanked>0){
     const bonus=G.unbanked*10; G.score+=bonus; G.banked+=G.unbanked;
+    save.totalBanked+=G.unbanked; persist(); missionProgress('bank',G.unbanked); checkUnlock();
     floater('◆ BANKED +'+bonus+' · TERSIMPAN',50,34,'#ffc45e',22);
     G.unbanked=0;
   }
@@ -1268,7 +1415,7 @@ function finishRewind(){
   updateHUD();
 }
 function stumble(o){
-  o.hit=true; G.stumbles++; G.combo=0; G.invuln=1.1; G.speedMul=0.42; G.trauma=0.75;
+  o.hit=true; G.stumbles++; G.combo=0; G.nearChain=0; G.invuln=1.1; G.speedMul=0.42; G.trauma=0.75;
   Audio3.stumble();
   if(window.__gestured && navigator.vibrate) navigator.vibrate(70);
   $('hurtFx').style.opacity=1; setTimeout(()=>$('hurtFx').style.opacity=0,190);
@@ -1332,6 +1479,13 @@ $('menuBtn').onclick=toMenu;
 $('pauseBtn').onclick=()=>{ Audio3.init(); G.state==='playing'?pauseGame():resumeGame(); };
 $('muteBtn').onclick=()=>{ Audio3.init(); Audio3.setMuted(!Audio3.muted); };
 $('qualityBtn').onclick=()=>{ Audio3.init(); cycleQuality(); };
+function applyLang(){ $('langBtn').textContent=save.lang==='id'?'ID':'EN'; updateMissionHUD(); }
+$('langBtn').onclick=()=>{ save.lang=save.lang==='id'?'en':'id'; persist(); applyLang();
+  toast(save.lang==='id'?'BAHASA INDONESIA':'ENGLISH','',1.2); };
+applyLang();
+const volSlider=$('volSlider'); volSlider.value=Math.round((save.vol??0.9)*100);
+volSlider.addEventListener('input',()=>{ save.vol=volSlider.value/100; persist();
+  if(Audio3.master&&!Audio3.muted) Audio3.master.gain.value=save.vol; });
 $('fsBtn').onclick=()=>{
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   else document.documentElement.requestFullscreen().then(()=>{
@@ -1367,6 +1521,8 @@ function update(dt){
     if(G.slowmo>0) G.slowmo-=dt;
     worldSpeed=speedForLoop(G.loop)*G.speedMul*slow;
     G.dist+=worldSpeed*dt; G.score+=worldSpeed*dt*1.6;
+    if(G.grounded){ G.stepT-=dt*worldSpeed; if(G.stepT<=0){ G.stepT=3.4; Audio3.footstep(); } }
+    G.chirpT-=dt; if(G.chirpT<=0){ G.chirpT=rand(3,8); Audio3.chirp(); }
     // timer: exactly 10.0s per loop
     G.timer-=dt;
     const whole=Math.ceil(G.timer);
@@ -1403,15 +1559,18 @@ function update(dt){
   P.legL.rotation.x=air?-0.85:sw*0.95; P.legR.rotation.x=air?0.55:sw2*0.95;
   P.armL.rotation.x=air?-2.4:sw2*0.85; P.armR.rotation.x=air?-2.4:sw*0.85;
   P.armL.rotation.z=air?0.5:0.12; P.armR.rotation.z=air?-0.5:-0.12;
+  P.shinL.rotation.x=air?-0.5:Math.max(0,-sw)*1.15;
+  P.shinR.rotation.x=air?-0.9:Math.max(0,-sw2)*1.15;
+
   const bob=air?0:Math.abs(Math.sin(elapsed*runF))*0.09;
   player.position.set(G.px,G.py+bob,0);
   player.rotation.z=clamp((prevX-G.px)*1.6,-0.4,0.4);
   player.rotation.x=air?clamp(-G.vy*0.016,-0.22,0.3):0.13;
   player.rotation.y=clamp((G.px-targetX)*-0.35,-0.4,0.4);
-  P.scarfTail.rotation.x=Math.sin(elapsed*9)*0.14-0.3+(air?0.5:0);
+  P.scarfTail.rotation.x=Math.sin(elapsed*9)*0.10-0.12+(air?0.3:0);
   P.scarfTail.rotation.y=Math.sin(elapsed*7.3)*0.18;
   P.scarfSegs.forEach((seg,s)=>{
-    seg.rotation.x=Math.sin(elapsed*10-s*1.1)*0.34-(air?0.12:0.05);
+    seg.rotation.x=Math.sin(elapsed*10-s*1.1)*0.20-(air?0.08:0.02);
     seg.rotation.y=Math.sin(elapsed*8.2-s*0.9)*0.3;
   });
   P.watch.rotation.z=elapsed*2.2;
@@ -1421,6 +1580,20 @@ function update(dt){
 
   // world scroll
   roadTex.offset.y+=worldSpeed*dt/10.71;
+  asphaltPhoto.offset.y+=worldSpeed*dt/5; asphaltPhotoN.offset.y=asphaltPhoto.offset.y;
+  brickPhoto.offset.y+=worldSpeed*dt/4.2;
+  waterUni.uT.value=elapsed;
+  rockData.forEach((r,i)=>{ r.z+=worldSpeed*dt; if(r.z>12)r.z-=112; if(r.z<-112)r.z+=112;
+    dummy.position.set(r.x,0.42,r.z); dummy.rotation.set(0,r.r,0);
+    dummy.scale.set(r.s,r.s,r.s); dummy.updateMatrix(); rockMesh.setMatrixAt(i,dummy.matrix); });
+  rockMesh.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<LEAF_N;i++){ leafPos[i*3+1]-=dt*rand(0.35,0.8);
+    leafPos[i*3]+=Math.sin(elapsed*2.2+i*1.7)*dt*0.9;
+    leafPos[i*3+2]+=worldSpeed*dt*0.96;
+    if(leafPos[i*3+1]<0.25||leafPos[i*3+2]>9){ leafPos[i*3]=rand(-11,11);
+      leafPos[i*3+1]=rand(5,11); leafPos[i*3+2]=rand(-85,-30); }
+    if(leafPos[i*3+2]<-95) leafPos[i*3+2]=7; }
+  leafGeo.attributes.position.needsUpdate=true;
   stoneTex.offset.y+=worldSpeed*dt/10.71;
   const dummyM=dummy;
   bldData.forEach((b,i)=>{
@@ -1512,7 +1685,7 @@ function update(dt){
       G.gateZ+=worldSpeed*dt; gate.position.z=G.gateZ;
       gate.rotation.y=Math.sin(elapsed*2)*0.03;
       if(!G.gatePassed && G.gateZ>=0){
-        G.gatePassed=true; G.gates++;
+        G.gatePassed=true; G.gates++; missionProgress('gate');
         const bonus=250+G.loop*50; G.score+=bonus;
         Audio3.gate(); burst(0,3.4,0,54,4.6,5);
         toast('✦ MIDNIGHT GATE +'+bonus,'GERBANG TENGAH MALAM!',1.6);
@@ -1535,9 +1708,12 @@ function update(dt){
       if(!o.passed && o.z>0.6){
         o.passed=true;
         if(!o.hit && Math.abs(ox-G.px)>=0.92 && Math.abs(ox-G.px)<1.85 && G.invuln<=0){
-          G.nearMisses++; G.score+=25; G.slowmo=0.34; G.combo++;
+          G.nearMisses++; G.nearChain++; G.combo++;
+          const nmBonus=25*comboMul()+(G.nearChain>=3?50:0); G.score+=nmBonus;
+          G.slowmo=0.34; missionProgress('near'); missionProgress('combo',0);
+          if(G.combo>=14) missionProgress('combo',14);
           Audio3.nearMiss();
-          floater('NEAR MISS +25 · NYARIS!',50,46,'#ff9ff3',21);
+          floater('NEAR MISS +'+nmBonus+' · NYARIS!',50,46,'#ff9ff3',21);
           updateHUD();
         }
       }
@@ -1559,7 +1735,8 @@ function update(dt){
         s.x+=dx*pull; s.y+=dy*pull; s.z+=dz2*pull;
       }
       if(d2<0.72){
-        s.active=false; G.unbanked++; G.combo++; G.score+=15;
+        s.active=false; G.unbanked++; G.combo++; G.score+=15*comboMul();
+        missionProgress('shards'); if(G.combo>=14) missionProgress('combo',14);
         Audio3.shard(G.combo);
         burst(s.x,s.y,s.z,7,1.7,2.2);
         if(G.unbanked%10===0) floater('◆ '+G.unbanked+' — BANK AT REWIND · SIMPAN SAAT PUTAR BALIK',50,38,'#6ef3ff',17);
@@ -1687,6 +1864,13 @@ window.__QA__={
   setUnbanked:n=>{ G.unbanked=n; updateHUD(); },
   spawnObs:(lane,z,type)=>spawnObstacle(lane,z,type),
   spawnShardAt:(lane,y,z)=>spawnShard(lane*CFG.laneX,y,z),
+  mission:()=>G.mission?{type:G.mission.type,progress:G.mission.progress,need:G.mission.need}:null,
+  comboMul:()=>comboMul(), setCombo:n=>{G.combo=n;updateHUD();},
+  progression:()=>({totalBanked:save.totalBanked,missionsDone:save.missionsDone,
+    districtUnlocked:save.districtUnlocked,lang:save.lang,vol:save.vol}),
+  renderOnce:()=>{renderer.render(scene,camera);return window.__QA__.metrics();},
+  photoTex:()=>({asphalt:!!asphaltPhoto.image,brick:!!brickPhoto.image,
+    bark:!!barkPhoto.image,water:!!waterMat,rocks:rockData.length,leaves:LEAF_N}),
 };
 
 </script>
