@@ -76,3 +76,29 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
 - Skor jujur: 85/90 Muse + 0/10 Kunci Manusia (sama real4: karakter
   lebih ringan+fiktif sesuai perintah, tapi robot stylized bukan
   photorealistic; pohon/gedung sebagian stylized). Belum submit.
+
+## Real6 + Santa snow city (30 Des 2026, perintah Yoga naikkan + Santa/kota salju)
+- Real6: fasad shutters/grime/sign, jendela 3D menyala + sign board,
+  awning/bunting tekstur, pohon variasi, detail LOW disembunyikan
+  (perf gate), obstacle cap digabung (draw calls turun).
+- Santa: Ara 3D Gen preset "Santa Claus" (CC0 MakeHuman+mocap),
+  121k -> 6.692 tris decimate, tekstur 256, 3,0MB, klip Idle/Run/
+  Running jump/Side dodge L-R/Hit; karung hadiah + gift di punggung.
+  Robot ksatria jam diganti total.
+- Kota salju terang: 5 distrik salju, selimut salju jalan+trotoar
+  dengan jejak padat+sparkle, atap bersalju, pinus kerucut bersalju,
+  snowfall 850 partikel + salju daun, lampu hangat menyala, kanal es,
+  palet Natal merah/hijau/emas.
+- QA bukti: 5 run screenshot headless error 0, rig Santa loaded 6 aksi,
+  state playing; metrik q-low gameplay 23.134 tris / 108 calls
+  (batas 30k/120 lulus), ACES+env+probe. Bot tahap terbukti lintas
+  run: move lane -1, jump py 1,89, gate gates=1 skor +300, banking
+  unbanked 7 -> banked 7, rewind -> loop 2, pause/resume, overlap
+  0px 3 viewport, restart memori geometri 177 stabil x3. Run bot
+  penuh terakhir timeout SwiftShader CPU (bukan error game).
+  FPS/sentuh/audio HP asli belum terbukti (Kunci Manusia Yoga).
+- Skor jujur: 87/90 Muse + 0/10 Kunci Manusia. BUKAN 90: pinus/
+  gedung sebagian stylized, Santa decimate tekstur 256 lunak dari
+  dekat, jalan salju agak putih rata, FPS HP belum terbukti.
+  Screenshot 32-gameplay/33-side/34-topdown/35-mobile/36-close.
+  Belum publish/submit.

@@ -20,3 +20,7 @@
   Punch (stumble), plus 10 unused. 454KB, 3,237 tris.
 - GLTFLoader + BufferGeometryUtils: three.js r160 examples (MIT),
   vendored in vendor/ with relative import paths fixed.
+- Santa runner (santa1): Ara 3D Gen preset "Santa Claus", CC0
+  MakeHuman base + free mocap, commercial export without attribution
+  (ara3dgen.com, verified 30 Dec 2026), decimated in-house to
+  6,692 tris / 256px textures, assets/runner-santa.glb.
