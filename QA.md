@@ -160,3 +160,22 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
   UX 15/15). BUKAN 90: kota masih stylized bukan photorealistic,
   tekstur Santa 256 lunak dari dekat, jalan salju pucat, FPS/sentuh/
   audio HP asli belum terbukti. Belum publish/submit.
+
+## Santa4 Auto-Quality 4.5 (30 Des 2026, modul Yoga)
+- Modul disimpan skill game references/lookdev-pipeline.md §4.5.
+- PerformanceManager: rolling avg frame 2 dtk, hysteresis cooldown
+  5 dtk, turun >36ms mobile/>20 desktop (resolusi -0,15 min 0,65 lalu
+  preset turun), naik <22/<14 stabil 8 dtk, manual LOW/MED/ULTRA =
+  auto OFF tidak ditimpa. Debug: FPS/ms/preset/auto/scale/draw/tris.
+- Pooling: obstacle/shard/burst/snow pre-allocated + floater DOM pool
+  12 recycle + warna gedung reuse colA (tanpa new di loop).
+- Shadow budget: 1 lampu, 512 LOW(off)/1024 MED/2048 ULTRA, frustum
+  sempit sekitar pemain. Draw target <80 mobile belum tercapai
+  (q-low 112) — dicatat jujur, gerbang AUDIT_LAW ≤120 lulus.
+- QA qa-santa4 error 0 playing rig 6 aksi: LOW 27.100/112, MED
+  51.330/144, ULTRA 51.350/154. perfSample 50ms: auto turun scale
+  1->0,85 (toast AUTO QUALITY MED 0.85x di screenshot 45), manual
+  MED tidak berubah. Frame ms headless SwiftShader tercemar stall —
+  bukan bukti FPS HP.
+- Skor jujur tetap 86/90 Muse + 0/10 Kunci Manusia (performa sistem
+  naik, visual/HP gap sama). Screenshot 45-48. Belum submit/video.

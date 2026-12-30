@@ -270,15 +270,45 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(DISTRICTS[0].fog, 0.0085); // LookDev Fase 6: FogExp2, haze = horizon colour
 const camera = new THREE.PerspectiveCamera(66, innerWidth/innerHeight, 0.1, 400);
 
-const TIERS = { low:{pr:1, shadow:0, label:'LOW'}, med:{pr:1.25, shadow:1024, label:'MED'}, ultra:{pr:1.75, shadow:2048, label:'ULTRA'} }; // santa3: HP-first pixel budget
+const TIERS = { low:{pr:1, shadow:512, label:'LOW'}, med:{pr:1.25, shadow:1024, label:'MED'}, ultra:{pr:1.75, shadow:2048, label:'ULTRA'} }; // santa3: HP-first pixel budget
 let qualityMode = save.quality||'auto';
 const detailMeshes=[]; // minor decor hidden on LOW (perf budget gate)
 let tierName = isMobile ? 'med' : 'ultra';
+let renderScale=1; // santa4 PerformanceManager dynamic resolution 0.65..1
+const Perf={winT:0,winMs:0,winN:0,cool:0,goodT:0,avgMs:16.7,changes:0,
+ reset(){this.winT=0;this.winMs=0;this.winN=0;this.goodT=0;},
+ sample(rawDt){ if(qualityMode!=='auto'||G.state!=='playing')return;
+  const ms=Math.min(rawDt*1000,250); this.winT+=rawDt; this.winMs+=ms; this.winN++;
+  this.cool=Math.max(0,this.cool-rawDt);
+  const upMs=isMobile?22:14, downMs=isMobile?36:20;
+  if(ms<upMs)this.goodT+=rawDt; else this.goodT=0;
+  if(this.winT<2)return;
+  this.avgMs=this.winMs/Math.max(1,this.winN); const avg=this.avgMs; this.reset();
+  if(this.cool>0)return;
+  if(avg>downMs){ // downgrade: resolution first, then preset
+    if(renderScale>0.66){renderScale=Math.max(0.65,+(renderScale-0.15).toFixed(2));}
+    else if(tierName!=='low'){applyTier(tierName==='ultra'?'med':'low');renderScale=1;}
+    else return;
+    this.cool=5;this.changes++;applyTier(tierName);
+    toast('AUTO QUALITY '+TIERS[tierName].label+' '+renderScale.toFixed(2)+'x','KUALITAS OTOMATIS DEMI FPS',1.4);
+  } else if(avg<upMs&&this.goodT>=0){ /* upgrade checked below via goodWin */ }
+ },
+ goodWin:0,
+ sampleGood(rawDt){ if(qualityMode!=='auto'||G.state!=='playing')return;
+  const ms=rawDt*1000, upMs=isMobile?22:14;
+  this.goodWin=(ms<upMs)?this.goodWin+rawDt:0;
+  if(this.goodWin<8||this.cool>0)return; this.goodWin=0;
+  const maxTier=isMobile?'med':'ultra';
+  if(renderScale<0.99){renderScale=Math.min(1,+(renderScale+0.15).toFixed(2));}
+  else if(tierName!==maxTier){applyTier(tierName==='low'?'med':'ultra');}
+  else return;
+  this.cool=5;this.changes++;applyTier(tierName);
+ }};
 function applyTier(name){
   tierName = name; const t = TIERS[name];
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1, t.pr));
+  renderer.setPixelRatio(Math.max(0.65,Math.min(devicePixelRatio||1, t.pr*renderScale))); // dynamic resolution
   renderer.setSize(innerWidth, innerHeight);
-  const wantShadow = t.shadow>0;
+  const wantShadow = name!=='low'; // shadow budget 512/1024/2048, LOW off
   if(renderer.shadowMap.enabled !== wantShadow){
     renderer.shadowMap.enabled = wantShadow;
     scene.traverse(o=>{ if(o.material) o.material.needsUpdate=true; });
@@ -293,7 +323,7 @@ function applyTier(name){
 }
 function cycleQuality(){
   const order=['auto','low','med','ultra'];
-  qualityMode = order[(order.indexOf(qualityMode)+1)%4];
+  qualityMode = order[(order.indexOf(qualityMode)+1)%4]; renderScale=1; Perf.reset(); Perf.goodWin=0; // manual override locks auto
   save.quality=qualityMode; persist();
   applyTier(qualityMode==='auto' ? (isMobile?'med':'ultra') : qualityMode);
   toast('QUALITY '+(qualityMode==='auto'?'AUTO·':'')+TIERS[tierName].label, 'KUALITAS GRAFIK');
@@ -1528,10 +1558,17 @@ function toast(main,sub='',dur=1.7){
   $('bannerMain').textContent=main; $('bannerSub').textContent=sub;
   $('banner').style.opacity=1; G.bannerT=dur;
 }
+const floaterPool=[]; // santa4 pooling: 12 DOM nodes recycled, no alloc in loop
+for(let i=0;i<12;i++){const el=document.createElement('div');el.className='floater';
+ el.style.display='none';$('floaters').appendChild(el);floaterPool.push({el,until:0});}
+let floaterIdx=0;
 function floater(text,xPct=50,yPct=42,color='#6ef3ff',size=20){
-  const el=document.createElement('div'); el.className='floater'; el.textContent=text;
-  el.style.left=xPct+'%'; el.style.top=yPct+'%'; el.style.color=color; el.style.fontSize=size+'px';
-  $('floaters').appendChild(el); setTimeout(()=>el.remove(),1050);
+  const f=floaterPool[floaterIdx++%floaterPool.length], el=f.el;
+  el.textContent=text; el.style.left=xPct+'%'; el.style.top=yPct+'%';
+  el.style.color=color; el.style.fontSize=size+'px'; el.style.display='block';
+  el.style.animation='none'; void el.offsetWidth; el.style.animation='';
+  f.until=performance.now()+1050;
+  setTimeout(()=>{if(performance.now()>=f.until)el.style.display='none';},1060);
 }
 function updateHUD(){
   $('scoreVal').textContent=Math.floor(G.score).toLocaleString('en-US');
@@ -1903,7 +1940,7 @@ function update(dt){
     b.z+=worldSpeed*dt;
     if(b.z>16) { b.z-=24*6.4; b.h=rand(11,30); b.w=rand(5,8); b.d=rand(5,7.5);
       b.x=b.side*rand(10.5,14.5); b.balcY=rand(0.35,0.72); b.acY=rand(0.25,0.8);
-      const tc=new THREE.Color().setHSL(rand(0.02,0.13),rand(0.08,0.4),rand(0.86,1.0));
+      const tc=colA.setHSL(rand(0.02,0.13),rand(0.08,0.4),rand(0.86,1.0));
       bldMeshes[b.variant].setColorAt(b.slot,tc);
       if(bldMeshes[b.variant].instanceColor) bldMeshes[b.variant].instanceColor.needsUpdate=true; }
     if(b.z<-150) b.z+=24*6.4;
@@ -2149,14 +2186,7 @@ function frame(){
   if(rawDt>0){ frameMsBuf.push(rawDt*1000); if(frameMsBuf.length>240)frameMsBuf.shift(); }
   if(dt>0) fpsEMA=fpsEMA*0.95+(1/dt)*0.05;
   if(G.state!=='paused') update(dt);
-  // auto quality fallback
-  if(qualityMode==='auto' && G.state==='playing' && fpsEMA<26 && tierName!=='low'){
-    lowFpsT+=dt;
-    if(lowFpsT>2){ lowFpsT=0;
-      applyTier(tierName==='ultra'?'med':'low');
-      toast('QUALITY AUTO → '+TIERS[tierName].label,'KUALITAS DITURUNKAN DEMI FPS',1.6);
-    }
-  } else lowFpsT=0;
+  Perf.sample(rawDt); Perf.sampleGood(rawDt); // santa4 hysteresis manager
   /* reflection probe refresh: Ultra 4x/s, Med 1x/s, Low off (perf guard) */
   probeT+=dt;
   const probeEvery = tierName==='ultra'?0.25 : tierName==='med'?2.0 : 0;
@@ -2174,7 +2204,7 @@ function frame(){
     if(debugT>0.25){ debugT=0;
       $('debugBar').textContent='fps '+fpsEMA.toFixed(0)+' · tris '+
         renderer.info.render.triangles+' · draw '+renderer.info.render.calls+
-        ' · q '+tierName+' · loop '+G.loop+' · t '+G.timer.toFixed(1);
+        ' · q '+TIERS[tierName].label+' auto '+(qualityMode==='auto'?'ON':'OFF')+' scale '+renderScale.toFixed(2)+'x · loop '+G.loop+' · t '+G.timer.toFixed(1);
     } }
 }
 frame();
@@ -2187,7 +2217,7 @@ window.__QA__={
     activeObstacles:obstacles.filter(o=>o.active).length,
     activeShards:shards.filter(s=>s.active).length}),
   metrics:()=>({triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,
-    fps:+fpsEMA.toFixed(1),tier:tierName,pixelRatio:renderer.getPixelRatio(),
+    fps:+fpsEMA.toFixed(1),tier:tierName,pixelRatio:renderer.getPixelRatio(),renderScale,autoQuality:qualityMode==='auto',perfAvgMs:+Perf.avgMs.toFixed(1),perfChanges:Perf.changes,shadowMap:sun?sun.shadow.mapSize.x:0,shadowLights:1,floaterPool:floaterPool.length,
     frameMs:(()=>{ if(!frameMsBuf.length)return null;
       const s=[...frameMsBuf].sort((a,b)=>a-b);
       return {avg:+(s.reduce((a,b)=>a+b,0)/s.length).toFixed(2),
@@ -2202,7 +2232,8 @@ window.__QA__={
   start:()=>startGame(),
   move:d=>moveLane(d), jump:()=>doJump(),
   setTimer:s=>{ G.timer=s; G.lastTick=Math.ceil(s)+1; },
-  setQuality:q=>{ qualityMode=q; applyTier(q==='auto'?(isMobile?'med':'ultra'):q); },
+  setQuality:q=>{ qualityMode=q; renderScale=1; Perf.reset(); Perf.goodWin=0; applyTier(q==='auto'?(isMobile?'med':'ultra'):q); },
+  perfSample:(ms,secs)=>{const n=Math.round(secs*1000/ms);for(let i=0;i<n;i++){Perf.sample(ms/1000);Perf.sampleGood(ms/1000);}return window.__QA__.metrics();},
   setCam:m=>{ G.camMode=m; },
   pause:()=>pauseGame(), resume:()=>resumeGame(),
   warpGate:()=>{ G.gateZ=-3; gate.position.z=-3; },
