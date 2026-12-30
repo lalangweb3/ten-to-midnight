@@ -1248,20 +1248,54 @@ const P={};
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x6ef3ff,transparent:true,opacity:0.2,depthWrite:false}));
   glow.scale.set(1.9,1.9,1); glow.position.y=1.25; procChar.add(glow);
 }
-/* Rigged realistic runner: Microsoft Rocketbox 'Ethan casual' via
-   avatar-studio (MIT), photo-textured face/hair/clothing, one outfit kept,
-   textures 512px, morphs stripped; Native Walk cycle sped up to a jog (transplanted run deformed, dropped). Procedural fallback until GLB arrives. */
-const rig={mixer:null,actions:{},cur:null,loaded:false};
-new GLTFLoader().load('assets/runner-ara.glb',gltf=>{
+/* Fictional clockwork-knight robot: RobotExpressive by Tomas Laulhe
+   (Quaternius), CC0 1.0 via three.js examples, 3.2k tris, 14 clips.
+   Reskinned in-code as brass/teal PBR + gear halo, cape, glowing core.
+   Procedural fallback only until GLB arrives. */
+const rig={mixer:null,actions:{},cur:null,loaded:false,gear:null,cape:null,core:null};
+new GLTFLoader().load('assets/runner-clockwork.glb',gltf=>{
   const m=gltf.scene;
   const box=new THREE.Box3().setFromObject(m), size=new THREE.Vector3();
   box.getSize(size);
-  m.scale.setScalar(0.98); m.position.y=0; // Rocketbox metres, 1.82m tall
+  m.scale.setScalar(0.44); m.position.y=0; // ~3.8m native -> 1.9m
   m.rotation.y=Math.PI;                    // face -Z (run direction)
-  m.traverse(o=>{ 
+  const brass=new THREE.MeshStandardMaterial({color:0xc98a2e,metalness:0.92,roughness:0.28,envMapIntensity:1.1});
+  const teal=new THREE.MeshStandardMaterial({color:0x0e7d8c,metalness:0.75,roughness:0.32,envMapIntensity:1.0,emissive:0x06333d,emissiveIntensity:0.7});
+  const dark=new THREE.MeshStandardMaterial({color:0x1c2430,metalness:0.85,roughness:0.38,envMapIntensity:0.9});
+  m.traverse(o=>{
     if(o.isMesh){ o.castShadow=true; o.frustumCulled=false;
-    if(o.material){ o.material.envMapIntensity=0.65; } } });
+      const n=(o.material&&o.material.name)||'';
+      o.material = n==='Main'?teal : n==='Grey'?brass : dark;
+    }});
   player.add(m);
+  /* clockwork accessories (back-facing hero silhouette) */
+  const acc=new THREE.Group(); player.add(acc);
+  const gear=new THREE.Group(); gear.position.set(0,2.02,0.42); gear.scale.setScalar(0.82); acc.add(gear);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.07,10,36),brass);
+  ring.castShadow=true; gear.add(ring);
+  for(let i=0;i<12;i++){ const a=i/12*Math.PI*2;
+    const tooth=new THREE.Mesh(new THREE.CapsuleGeometry(0.055,0.12,3,8),brass);
+    tooth.position.set(Math.cos(a)*0.5,Math.sin(a)*0.5,0);
+    tooth.rotation.z=a-Math.PI/2; gear.add(tooth); }
+  for(let i=0;i<3;i++){ const spoke=new THREE.Mesh(new THREE.CapsuleGeometry(0.035,0.68,3,8),brass);
+    spoke.rotation.z=i*Math.PI/3; gear.add(spoke); }
+  rig.gear=gear;
+  const core=new THREE.Mesh(new THREE.OctahedronGeometry(0.17),
+    new THREE.MeshStandardMaterial({color:0xbffcff,emissive:0x18d8e8,emissiveIntensity:3.2,metalness:0.3,roughness:0.15}));
+  core.position.set(0,2.02,0.5); acc.add(core); rig.core=core;
+  const capeMat=new THREE.MeshStandardMaterial({color:0x5b2a86,roughness:0.75,metalness:0.1,side:THREE.DoubleSide,emissive:0x1d0b33,emissiveIntensity:0.6});
+  const cape=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.95,6,8),capeMat);
+  cape.position.set(0,1.02,0.36); cape.rotation.x=0.28; cape.castShadow=true;
+  acc.add(cape); rig.cape=cape;
+  [-0.46,0.46].forEach(x=>{
+    const orb=new THREE.Mesh(new THREE.SphereGeometry(0.13,14,10),brass);
+    orb.position.set(x,1.62,0.1); orb.castShadow=true; acc.add(orb);
+    const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.07),core.material);
+    gem.position.set(x,1.62,0.24); acc.add(gem);
+  });
+  const plume=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.42,10),
+    new THREE.MeshStandardMaterial({color:0xd8364e,roughness:0.7,emissive:0x4a0a16,emissiveIntensity:0.7}));
+  plume.position.set(0,2.12,0.05); plume.rotation.x=-0.35; acc.add(plume);
   rig.mixer=new THREE.AnimationMixer(m);
   gltf.animations.forEach(c=>{ rig.actions[c.name]=rig.mixer.clipAction(c); });
   rig.loaded=true; procChar.visible=false; document.title='RIGOK '+Object.keys(rig.actions).join(',');
@@ -1513,7 +1547,7 @@ function finishRewind(){
 }
 function stumble(o){
   o.hit=true; G.stumbles++; G.combo=0; G.nearChain=0; G.invuln=1.1; G.speedMul=0.42; G.trauma=0.75;
-  Audio3.stumble(); rigPlay('Hit from front',0.08);
+  Audio3.stumble(); rigPlay('Punch',0.08);
   if(window.__gestured && navigator.vibrate) navigator.vibrate(70);
   $('hurtFx').style.opacity=1; setTimeout(()=>$('hurtFx').style.opacity=0,190);
   if(G.unbanked>0){
@@ -1528,7 +1562,7 @@ function stumble(o){
 function moveLane(dir){
   if(G.state!=='playing') return;
   const nl=clamp(G.lane+dir,-1,1);
-  if(nl!==G.lane){ G.lane=nl; Audio3.lane(); rigPlay(dir<0?'Side dodge left':'Side dodge right',0.08); }
+  if(nl!==G.lane){ G.lane=nl; Audio3.lane(); rigPlay('Running',0.08); }
 }
 function doJump(){
   if(G.state!=='playing') return;
@@ -1673,11 +1707,13 @@ function update(dt){
   P.watch.rotation.z=elapsed*2.2;
   if(rig.mixer){
     rig.mixer.update(dt);
+    if(rig.gear) rig.gear.rotation.z=elapsed*(G.state==='playing'?2.4:0.7);
+    if(rig.core){ rig.core.rotation.y=elapsed*3; const cp=1+Math.sin(elapsed*6)*0.12; rig.core.scale.set(cp,cp,cp); }
+    if(rig.cape){ rig.cape.rotation.x=0.28+Math.sin(elapsed*7)*0.09+(air?0.35:0); rig.cape.rotation.y=Math.sin(elapsed*5.3)*0.14; }
     if(G.state==='playing'){
-      if(air) rigPlay('Running jump',0.12);
-      else if((rig.cur!=='Hit from front'||rig.actions['Hit from front'].time>0.55)&&
-        (!rig.cur.startsWith('Side dodge')||rig.actions[rig.cur].time>0.45)) rigPlay('Run');
-      if(rig.actions.Run) rig.actions.Run.timeScale=
+      if(air) rigPlay('Jump',0.12);
+      else if(rig.cur!=='Punch'||rig.actions.Punch.time>0.5) rigPlay('Running');
+      if(rig.actions.Running) rig.actions.Running.timeScale=
         clamp(worldSpeed/13,0.85,1.7);
     } else if(G.state==='menu') rigPlay('Idle');
   }

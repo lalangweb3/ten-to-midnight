@@ -62,3 +62,17 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
 - Skor jujur: 85/90 Muse + 0/10 Kunci Manusia. BUKAN 90: pohon/
   gedung masih stylized sebagian, karakter 34k tris berat HP low,
   QA bot real4 + FPS HP belum terbukti. Belum publish/submit.
+
+## Real5 (30 Des 2026, perintah Yoga: karakter fiktif, bukan manusia)
+- Runner manusia Ara diganti robot ksatria jam fiktif: RobotExpressive
+  Quaternius CC0 1.0 (454KB, 3.237 tris, rigged 14 klip), reskin PBR
+  brass/teal metalness 0,75-0,92 + gear halo berputar, jubah ungu,
+  core kristal emissive, plume merah. Klip: Idle/Running/Jump/Punch
+  (stumble); dodge = lean prosedural + Running.
+- QA qa-real5.mjs (Chromium penuh, 360x640): rig loaded, 14 aksi,
+  state playing, error 0, screenshot 23-close/24-game/25-menu/26-side.
+  Tris low terukur 32-39k (kota, bukan karakter), FPS SwiftShader
+  bukan bukti HP. FPS/sentuh/audio HP asli belum terbukti.
+- Skor jujur: 85/90 Muse + 0/10 Kunci Manusia (sama real4: karakter
+  lebih ringan+fiktif sesuai perintah, tapi robot stylized bukan
+  photorealistic; pohon/gedung sebagian stylized). Belum submit.

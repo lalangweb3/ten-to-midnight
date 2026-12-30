@@ -12,11 +12,11 @@
 - Real4 textures (Poly Haven CC0, verified api.polyhaven.com 30 Dec):
   brick_wall_005, clay_plaster, clay_roof_tiles_02, leafy_grass,
   cobblestone_floor_04 (512px).
-- Runner character: Ara 3D Gen (ara3dgen.com, github.com/olatunde85/
-  3d-gen) "Athletic man" preset exported via `npx ara3d` CLI 30 Dec
-  2026. Code MIT; base assets CC0 MakeHuman + free motion capture,
-  commercial use, no attribution required (per official site/repo).
-  Morph targets stripped, textures downscaled 512px: 6.0MB -> 2.08MB.
-  Clips: Idle, Run, Running jump, Side dodge L/R, Hit from front.
+- Runner character (real5): fictional clockwork-knight robot based on
+  RobotExpressive by Tomas Laulhe (Quaternius), CC0 1.0, via three.js
+  examples (github.com/mrdoob/three.js/examples/models/gltf/
+  RobotExpressive), verified 30 Dec 2026. Reskinned in-code brass/teal
+  PBR + gear halo/cape/glowing core. Clips: Idle, Running, Jump,
+  Punch (stumble), plus 10 unused. 454KB, 3,237 tris.
 - GLTFLoader + BufferGeometryUtils: three.js r160 examples (MIT),
   vendored in vendor/ with relative import paths fixed.
