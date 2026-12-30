@@ -1419,14 +1419,15 @@ const P={};
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x6ef3ff,transparent:true,opacity:0.2,depthWrite:false}));
   glow.scale.set(1.9,1.9,1); glow.position.y=1.25; procChar.add(glow);
 }
-/* Santa Claus: Ara 3D Gen preset (CC0 MakeHuman base + free mocap,
-   commercial export, verified ara3dgen.com 30 Dec 2026), decimated
-   121k -> 6.7k tris, textures 256px. Clips Idle/Run/Running jump/
-   Side dodge L-R/Hit from front. Gift sack accessory on back. */
+/* Santa Claus (santa5): Polyy.AI "Six Free Santas" Realism, CC0 1.0
+   (polyyai.itch.io/six-free-santas, verified 30 Dec 2026), decimated
+   23.5k -> 8.0k tris, textures 1024 -> 512px. Idle native; Run/
+   Running jump/Side dodge L-R/Hit retargeted world-space from Ara
+   CC0 mocap clips (52/52 Mixamo bones mapped). Gift sack on back. */
 const rig={mixer:null,actions:{},cur:null,loaded:false,gear:null,cape:null,core:null,sack:null};
 new GLTFLoader().load('assets/runner-santa.glb',gltf=>{
   const m=gltf.scene;
-  m.scale.setScalar(1.02); m.position.y=0;   // 1.85m native Santa
+  m.scale.setScalar(1.06); m.position.y=0;   // 1.75m native -> 1.85m
   m.rotation.y=Math.PI;                      // face -Z (run direction)
   /* santa3: 256px source stays soft up close, so add tiled fabric-weave /
      fur-strand bump detail per material name (no fake upscale claim) */

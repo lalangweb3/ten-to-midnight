@@ -24,3 +24,9 @@
   MakeHuman base + free mocap, commercial export without attribution
   (ara3dgen.com, verified 30 Dec 2026), decimated in-house to
   6,692 tris / 256px textures, assets/runner-santa.glb.
+- Santa runner (santa5, current): Polyy.AI "Six Free Santas" Realism
+  style, CC0 1.0 (polyyai.itch.io/six-free-santas, license verified
+  in-pack 30 Dec 2026), decimated in-house 23,520 -> 7,996 tris,
+  textures 1024 -> 512px, facial morphs stripped. Idle native;
+  Run/Jump/Dodge/Hit clips retargeted in-house from the Ara CC0
+  mocap above (world-space, 52/52 Mixamo bones).

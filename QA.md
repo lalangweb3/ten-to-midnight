@@ -179,3 +179,22 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
   bukan bukti FPS HP.
 - Skor jujur tetap 86/90 Muse + 0/10 Kunci Manusia (performa sistem
   naik, visual/HP gap sama). Screenshot 45-48. Belum submit/video.
+
+## Santa5 Polyy (30 Des 2026, perintah Yoga coba Santa Polyy)
+- Download CC0 itch polyyai.itch.io/six-free-santas (69MB pack,
+  LICENSE CC0 1.0 in-pack). Realism 23.520 tris/1024px/52 bone
+  Mixamo -> simplify meshoptimizer 7.996 tris, tekstur 512px,
+  morph wajah dibuang, Idle native dipertahankan.
+- Retarget world-space klip Ara (Run/Running jump/Side dodge L-R/
+  Hit from front) 30fps resample, 52/52 tulang terpetakan,
+  hips scale 0,902. Screenshot banding Ara|Polyy 53-run/54-close/
+  55-dodge: pose cocok, tidak ada limb patah/tembus perut.
+- QA qa-santa5 error 0, rig 6 aksi, playing: LOW 28.388 tris/
+  84 calls (turun dari 112, 1 material), MED 52.618/116,
+  ULTRA 52.638/126. Screenshot 49-gameplay/50-side/51-topdown/
+  52-mobile. GLB 2,3MB (dari 3,0MB).
+- Skor jujur 86/90 Muse + 0/10 Kunci Manusia (Stabilitas 15/15,
+  Logika 14/15, Visual 14/15, Gameplay/Tema 19/20, Audio 9/10,
+  UX 15/15). Gap tekstur Santa 256 tertutup (512 tajam, wajah
+  photoreal); BUKAN 90: kota masih stylized, FPS/sentuh/audio
+  HP asli belum terbukti. Belum publish/submit, tanpa video.
