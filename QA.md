@@ -97,7 +97,7 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
   0px 3 viewport, restart memori geometri 177 stabil x3. Run bot
   penuh terakhir timeout SwiftShader CPU (bukan error game).
   FPS/sentuh/audio HP asli belum terbukti (Kunci Manusia Yoga).
-- Skor jujur: 87/90 Muse + 0/10 Kunci Manusia. BUKAN 90: pinus/
+- Skor jujur: 85/90 Muse + 0/10 Kunci Manusia. BUKAN 90: pinus/
   gedung sebagian stylized, Santa decimate tekstur 256 lunak dari
   dekat, jalan salju agak putih rata, FPS HP belum terbukti.
   Screenshot 32-gameplay/33-side/34-topdown/35-mobile/36-close.
