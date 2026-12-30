@@ -16,3 +16,16 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
   07-action-loop2.
 - Catatan jujur: FPS headless SwiftShader ±21 (CPU render, bukan GPU HP);
   FPS/sentuh/audio HP asli BELUM terbukti — Kunci Manusia menunggu Yoga.
+
+## Bright city (30 Des 2026, perintah Yoga: kota terang + hiasan sesuai)
+- Semua distrik jadi siang cerah (Morning Festival/Noon Parade/Peach Fair/
+  Mint Afternoon/Sky Carnival): langit biru, matahari+awan, fasad pastel,
+  jalan terang, HUD terang. Hiasan instanced: bunting festival, pohon hijau,
+  planter bunga terakota, awning toko warna-warni, banner jam "10", balon,
+  lentera kertas siang. Gameplay/loop 10 detik tidak berubah.
+- QA qa-bright.mjs: console/runtime error 0, q-low 27.556 tris / 77 draw
+  calls, screenshot screenshots/08-bright-city.png (720x1280) +
+  09-bright-loop2.png. FPS/sentuh/audio HP asli tetap belum terbukti.
+- Skor jujur: 76/90 Muse (Visual 11→13) + 0/10 Kunci Manusia = 76/100.
+  Kekurangan: karakter primitif, fasad berulang, awan masih sederhana,
+  endless-only. Belum publish/submit.
