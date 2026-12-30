@@ -13,7 +13,7 @@
   .hud{position:fixed;z-index:10;pointer-events:none}
   #topBar{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
   .panel{background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(255,246,224,.78));border:1px solid rgba(255,150,80,.65);border-radius:14px;padding:6px 12px;backdrop-filter:blur(4px);box-shadow:0 4px 18px rgba(60,90,130,.28)}
-  #scoreBox{min-width:104px;max-width:34vw}
+  #scoreBox{min-width:88px;max-width:34vw}
   #scoreBox .lbl{font-size:10px;letter-spacing:2px;color:#e05a2b;font-weight:700}
   #scoreVal{font-size:26px;font-weight:800;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.6)}
   #bestVal{font-size:11px;color:#3d6b8a;white-space:nowrap}
@@ -36,8 +36,8 @@
   #comboVal{color:#d6336c;font-size:12px;min-height:15px}
   #jumpBtn{pointer-events:auto;width:84px;height:84px;border-radius:50%;border:2px solid rgba(110,243,255,.8);background:radial-gradient(circle at 35% 30%,rgba(110,243,255,.5),rgba(16,60,90,.75));color:#eaffff;font-size:15px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 18px rgba(110,243,255,.35)}
   #jumpBtn:active{transform:scale(.92)}
-  #banner{top:19%;left:0;right:0;text-align:center;opacity:0;transition:opacity .18s}
-  #bannerMain{font-size:clamp(22px,6.2vw,42px);font-weight:900;letter-spacing:3px;color:#ffc45e;text-shadow:0 0 24px rgba(255,170,40,.85),0 4px 14px rgba(0,0,0,.8)}
+  #banner{top:16.5%;left:0;right:0;text-align:center;opacity:0;transition:opacity .18s}
+  #bannerMain{font-size:clamp(18px,5vw,34px);font-weight:900;letter-spacing:3px;color:#ffc45e;text-shadow:0 0 24px rgba(255,170,40,.85),0 4px 14px rgba(0,0,0,.8)}
   #bannerSub{font-size:clamp(11px,3vw,15px);font-weight:700;letter-spacing:2px;color:#eaf0ff;text-shadow:0 2px 10px rgba(0,0,0,.9)}
   #countNum{top:36%;left:0;right:0;text-align:center;font-size:clamp(60px,20vw,130px);font-weight:900;color:#ff4757;text-shadow:0 0 34px rgba(255,71,87,.9),0 6px 18px rgba(0,0,0,.8);opacity:0}
   #floaters{inset:0;overflow:hidden}
@@ -45,9 +45,10 @@
   @keyframes floatUp{0%{opacity:0;margin-top:16px}15%{opacity:1}100%{opacity:0;margin-top:-56px}}
   #rewindFx{inset:0;opacity:0;background:repeating-linear-gradient(0deg,rgba(110,243,255,.16) 0 3px,transparent 3px 9px),radial-gradient(circle at 50% 50%,transparent 30%,rgba(80,40,200,.55) 100%);transition:opacity .12s}
   #hurtFx{inset:0;opacity:0;background:radial-gradient(circle at 50% 50%,transparent 45%,rgba(255,40,60,.55) 100%);transition:opacity .1s}
-  .overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,240,214,.38) 78%)}
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding-top:calc(14px + env(safe-area-inset-top));text-align:center;padding:20px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,240,214,.38) 78%)}
   .hidden{display:none!important}
-  h1.title{font-size:clamp(38px,11vw,76px);font-weight:900;letter-spacing:4px;line-height:1.02;background:linear-gradient(180deg,#fff3d6,#ffc45e 55%,#ff8c42);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 16px rgba(0,0,0,.75))}
+  body.menu #topBar,body.menu #bottomBar,body.menu #missionBox,body.menu #fpsPill,body.menu #laneDots{display:none}
+  h1.title{font-size:clamp(32px,9vw,60px);font-weight:900;letter-spacing:4px;line-height:1.02;background:linear-gradient(180deg,#fff3d6,#ffc45e 55%,#ff8c42);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 16px rgba(0,0,0,.75))}
   .subtitle{font-size:clamp(13px,3.8vw,18px);font-weight:800;color:#17324f;text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 10px rgba(255,255,255,.65);max-width:560px}
   .howto{font-size:clamp(12px,3.4vw,15px);color:#274b66;font-weight:600;text-shadow:0 1px 0 rgba(255,255,255,.9);max-width:560px;line-height:1.5}
   .bigBtn{pointer-events:auto;border:2px solid #ffc45e;background:linear-gradient(180deg,#ffb84d,#ff8c42);color:#2a1503;font-size:clamp(20px,5.5vw,28px);font-weight:900;letter-spacing:2px;padding:14px 52px;border-radius:999px;cursor:pointer;box-shadow:0 8px 30px rgba(255,140,66,.45);animation:breathe 1.6s ease-in-out infinite}
@@ -60,9 +61,11 @@
   #laneDots{bottom:calc(104px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:10px}
   #laneDots span{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid rgba(23,50,79,.35)}
   #laneDots span.on{background:#d8362e;box-shadow:0 0 12px rgba(216,54,46,.85)}
-  #missionBox{top:calc(96px + env(safe-area-inset-top));left:10px;max-width:46vw;font-size:11px;font-weight:800;line-height:1.35}
+  #missionBox{top:calc(88px + env(safe-area-inset-top));left:10px;max-width:46vw;font-size:11px;font-weight:800;line-height:1.35}
   #missionBox .gold{color:#b45309}
   input[type=range]{pointer-events:auto;width:180px;accent-color:#ff8c42}
+  #fpsPill{top:calc(132px + env(safe-area-inset-top));right:10px;background:rgba(0,0,0,.55);color:#7dff8a;font:700 11px monospace;padding:3px 8px;border-radius:999px}
+  #qualityPill{top:calc(158px + env(safe-area-inset-top));right:10px;background:rgba(23,50,79,.82);color:#fff;font:800 11px inherit;padding:4px 10px;border-radius:999px;opacity:0;transition:opacity .2s}
   #debugBar{left:8px;bottom:8px;z-index:30;background:rgba(0,0,0,.72);color:#7dff8a;font:12px monospace;padding:5px 9px;border-radius:8px}
   @media (max-width:480px){
     #scoreBox{min-width:78px;padding:4px 8px}#scoreVal{font-size:19px}
@@ -129,14 +132,15 @@
 <div class="hud" id="hurtFx"></div>
 <div class="hud" id="grade"></div>
 <div class="hud" id="laneDots"><span></span><span class="on"></span><span></span></div>
+<div class="hud" id="fpsPill">FPS --</div><div class="hud" id="qualityPill"></div>
 <div class="hud panel" id="missionBox">🎯 <span id="missionVal">—</span></div>
 <div class="hud hidden" id="debugBar"></div>
 
 <div class="overlay" id="menu">
   <h1 class="title">TEN TO<br>MIDNIGHT</h1>
-  <div class="subtitle">Santa has exactly <b>10 seconds</b> per life. Reach the golden Midnight Gate before time rewinds!<br>Santa punya tepat <b>10 detik</b> tiap nyawa. Capai Gerbang Tengah Malam sebelum waktu putar balik!</div>
-  <div class="howto">◀ ▶ Swipe / tap sides to switch lane · Swipe up / JUMP to leap · Swipe down = fast-fall<br>Geser / ketuk sisi untuk pindah jalur · Geser ke atas / LOMPAT · Geser ke bawah = jatuh cepat<br>Keyboard: ← → / A D · Space jump · P pause · M mute</div>
-  <button class="bigBtn" id="playBtn">▶ PLAY · MAIN</button>
+  <div class="subtitle">Santa: <b>10 seconds</b> per life — reach the Midnight Gate!<br>Santa: <b>10 detik</b> tiap nyawa — capai Gerbang Tengah Malam!</div>
+  <div class="howto">◀ ▶ swipe lanes · ▲ swipe jump · ▼ fast-fall · Space/P/M</div>
+  <div style="flex:1;min-height:26vh"></div><button class="bigBtn" id="playBtn">▶ PLAY · MAIN</button>
   <div class="menuBest" id="menuBest">BEST 0</div>
   <div class="credits">Built with AI tools · Three.js (MIT) · Slapjam #4 theme “10 Seconds”</div>
 </div>
@@ -272,17 +276,18 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(DISTRICTS[0].fog, 0.0085); // LookDev Fase 6: FogExp2, haze = horizon colour
 const camera = new THREE.PerspectiveCamera(66, innerWidth/innerHeight, 0.1, 400);
 
-const TIERS = { low:{pr:1, shadow:512, label:'LOW'}, med:{pr:1.25, shadow:1024, label:'MED'}, ultra:{pr:1.75, shadow:2048, label:'ULTRA'} }; // santa3: HP-first pixel budget
+const TIERS = { low:{pr:1, shadow:512, label:'LOW'}, med:{pr:1.1, shadow:1024, label:'MED'}, ultra:{pr:1.75, shadow:2048, label:'ULTRA'} }; // santa3: HP-first pixel budget
 let qualityMode = save.quality||'auto';
 const detailMeshes=[]; // minor decor hidden on LOW (perf budget gate)
 let tierName = isMobile ? 'med' : 'ultra';
-let renderScale=1; // santa4 PerformanceManager dynamic resolution 0.65..1
+let renderScale=isMobile?0.9:1; // santa4 PerformanceManager dynamic resolution 0.65..1
+function qualityPill(t){const el=$('qualityPill');if(!el)return;el.textContent=t;el.style.opacity=1;clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,1400);}
 const Perf={winT:0,winMs:0,winN:0,cool:0,goodT:0,avgMs:16.7,changes:0,
  reset(){this.winT=0;this.winMs=0;this.winN=0;this.goodT=0;},
  sample(rawDt){ if(qualityMode!=='auto'||G.state!=='playing')return;
   const ms=Math.min(rawDt*1000,250); this.winT+=rawDt; this.winMs+=ms; this.winN++;
   this.cool=Math.max(0,this.cool-rawDt);
-  const upMs=isMobile?22:14, downMs=isMobile?36:20;
+  const upMs=isMobile?24:14, downMs=isMobile?33:20;
   if(ms<upMs)this.goodT+=rawDt; else this.goodT=0;
   if(this.winT<2)return;
   this.avgMs=this.winMs/Math.max(1,this.winN); const avg=this.avgMs; this.reset();
@@ -292,12 +297,12 @@ const Perf={winT:0,winMs:0,winN:0,cool:0,goodT:0,avgMs:16.7,changes:0,
     else if(tierName!=='low'){applyTier(tierName==='ultra'?'med':'low');renderScale=1;}
     else return;
     this.cool=5;this.changes++;applyTier(tierName);
-    toast('AUTO QUALITY '+TIERS[tierName].label+' '+renderScale.toFixed(2)+'x','KUALITAS OTOMATIS DEMI FPS',1.4);
+    qualityPill('AUTO '+TIERS[tierName].label+' '+renderScale.toFixed(2)+'x');
   } else if(avg<upMs&&this.goodT>=0){ /* upgrade checked below via goodWin */ }
  },
  goodWin:0,
  sampleGood(rawDt){ if(qualityMode!=='auto'||G.state!=='playing')return;
-  const ms=rawDt*1000, upMs=isMobile?22:14;
+  const ms=rawDt*1000, upMs=isMobile?24:14;
   this.goodWin=(ms<upMs)?this.goodWin+rawDt:0;
   if(this.goodWin<8||this.cool>0)return; this.goodWin=0;
   const maxTier=isMobile?'med':'ultra';
@@ -328,7 +333,7 @@ function cycleQuality(){
   qualityMode = order[(order.indexOf(qualityMode)+1)%4]; renderScale=1; Perf.reset(); Perf.goodWin=0; // manual override locks auto
   save.quality=qualityMode; persist();
   applyTier(qualityMode==='auto' ? (isMobile?'med':'ultra') : qualityMode);
-  toast('QUALITY '+(qualityMode==='auto'?'AUTO·':'')+TIERS[tierName].label, 'KUALITAS GRAFIK');
+  qualityPill((qualityMode==='auto'?'AUTO ':'')+TIERS[tierName].label);
 }
 
 /* ============ PROCEDURAL TEXTURES ============ */
@@ -1692,7 +1697,7 @@ function resetRun(){
   G.paletteFrom=0; G.paletteTo=0; G.paletteT=1; applyPalette(0,0,1);
   clearField(); nextRowIn=30; spawnGate(); newMission(); updateHUD();
 }
-function startGame(){
+function startGame(){ document.body.classList.remove('menu');
   Audio3.init(); Audio3.click(); $('rewindFx').style.opacity=0; $('hurtFx').style.opacity=0;
   resetRun();
   G.state='playing';
@@ -1702,7 +1707,7 @@ function startGame(){
     floater(save.lang==='id'?'Geser ◀ ▶ pindah jalur · geser ▲ lompat':'Swipe ◀ ▶ lanes · swipe ▲ jump',50,58,'#17324f',17); },900);
   burst(G.px,1.4,0,26,2.6,3.4);
 }
-function toMenu(){
+function toMenu(){ document.body.classList.add('menu');
   G.state='menu'; clearField(); gate.visible=false; G.gateActive=false;
   G.lane=0; G.px=0; G.py=0;
   $('pauseOv').classList.add('hidden'); $('menu').classList.remove('hidden'); $('bottomBar').classList.add('hidden');
@@ -1774,11 +1779,18 @@ function doJump(){
 let pDown=null;
 addEventListener('pointerdown',e=>{
   window.__gestured=true; Audio3.init();
-  if(e.target.closest('button')||e.target.closest('.overlay')) return;
+  if(e.target.closest&&(e.target.closest('button')||e.target.closest('.overlay'))) return;
   pDown={x:e.clientX,y:e.clientY,t:performance.now()};
+});
+addEventListener('pointermove',e=>{
+  if(!pDown||pDown.fired) return;
+  const dx=e.clientX-pDown.x, dy=e.clientY-pDown.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))>24){ pDown.fired=true;
+    if(Math.abs(dx)>Math.abs(dy)) moveLane(dx>0?1:-1); else if(dy<0) doJump(); else fastFall(); }
 });
 addEventListener('pointerup',e=>{
   if(!pDown) return;
+  if(pDown.fired){pDown=null;return;}
   const dx=e.clientX-pDown.x, dy=e.clientY-pDown.y;
   const adx=Math.abs(dx), ady=Math.abs(dy);
   if(Math.max(adx,ady)>26){
@@ -2193,7 +2205,7 @@ function frame(){
   Perf.sample(rawDt); Perf.sampleGood(rawDt); // santa4 hysteresis manager
   /* reflection probe refresh: Ultra 4x/s, Med 1x/s, Low off (perf guard) */
   probeT+=dt;
-  const probeEvery = tierName==='ultra'?0.25 : tierName==='med'?2.0 : 0;
+  const probeEvery = tierName==='ultra'?0.25 : tierName==='med'?4.0 : 0;
   if(probeEvery && probeT>=probeEvery && G.state!=='paused'){
     probeT=0;
     const wasVisible=godRays.visible; godRays.visible=false;
@@ -2204,7 +2216,8 @@ function frame(){
   }
   godRays.visible = tierName==='ultra';
   renderer.render(scene,camera);
-  if(debugOn){ debugT+=dt;
+  debugT+=dt; if(debugT>0.5){debugT=0;$('fpsPill').textContent='FPS '+fpsEMA.toFixed(0)+' '+TIERS[tierName].label+' '+renderScale.toFixed(2)+'x';}
+  if(debugOn){
     if(debugT>0.25){ debugT=0;
       $('debugBar').textContent='fps '+fpsEMA.toFixed(0)+' · tris '+
         renderer.info.render.triangles+' · draw '+renderer.info.render.calls+
@@ -2216,7 +2229,7 @@ frame();
 window.__QA__={
   scene,
   state:()=>({state:G.state,loop:G.loop,timer:+G.timer.toFixed(2),score:Math.floor(G.score),
-    lane:G.lane,px:+G.px.toFixed(2),py:+G.py.toFixed(2),unbanked:G.unbanked,banked:G.banked,
+    lane:G.lane,px:+G.px.toFixed(2),py:+G.py.toFixed(2),vy:+G.vy.toFixed(2),grounded:G.grounded,unbanked:G.unbanked,banked:G.banked,
     gates:G.gates,nearMisses:G.nearMisses,stumbles:G.stumbles,speed:+G.speed.toFixed(1),
     activeObstacles:obstacles.filter(o=>o.active).length,
     activeShards:shards.filter(s=>s.active).length}),
@@ -2234,7 +2247,7 @@ window.__QA__={
     probeReady, reflective:reflectiveMats.size, geometries:renderer.info.memory.geometries, textures:renderer.info.memory.textures,
     roadClearcoat:roadMat.clearcoat, bldRoughMap:!!bldMat.roughnessMap}),
   start:()=>startGame(),
-  move:d=>moveLane(d), jump:()=>doJump(),
+  move:d=>moveLane(d), jump:()=>doJump(), swipe:(dx,dy)=>{const o={clientX:180,clientY:400,target:document.body};dispatchEvent(new PointerEvent('pointerdown',o));dispatchEvent(new PointerEvent('pointermove',{clientX:180+dx,clientY:400+dy}));dispatchEvent(new PointerEvent('pointerup',{clientX:180+dx,clientY:400+dy}));return window.__QA__.state();},
   setTimer:s=>{ G.timer=s; G.lastTick=Math.ceil(s)+1; },
   setQuality:q=>{ qualityMode=q; renderScale=1; Perf.reset(); Perf.goodWin=0; applyTier(q==='auto'?(isMobile?'med':'ultra'):q); },
   perfSample:(ms,secs)=>{const n=Math.round(secs*1000/ms);for(let i=0;i<n;i++){Perf.sample(ms/1000);Perf.sampleGood(ms/1000);}return window.__QA__.metrics();},

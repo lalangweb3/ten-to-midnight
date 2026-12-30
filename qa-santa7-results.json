@@ -1,0 +1,97 @@
+{
+  "tiers": {
+    "low": {
+      "triangles": 26826,
+      "calls": 78,
+      "fps": 32.3,
+      "tier": "low",
+      "pixelRatio": 1,
+      "renderScale": 1,
+      "autoQuality": false,
+      "perfAvgMs": 250,
+      "perfChanges": 2,
+      "shadowMap": 512,
+      "shadowLights": 1,
+      "floaterPool": 12,
+      "frameMs": {
+        "avg": 2131.8,
+        "p95": 8201.8,
+        "n": 23
+      },
+      "fog": "FogExp2 d=0.0085",
+      "lampCones": false,
+      "toneMapping": "ACES",
+      "exposure": 1.03,
+      "env": true,
+      "probeReady": true,
+      "reflective": 32,
+      "geometries": 159,
+      "textures": 51,
+      "roadClearcoat": 0.32,
+      "bldRoughMap": true
+    },
+    "med": {
+      "triangles": 52618,
+      "calls": 116,
+      "fps": 30.5,
+      "tier": "med",
+      "pixelRatio": 1,
+      "renderScale": 1,
+      "autoQuality": false,
+      "perfAvgMs": 250,
+      "perfChanges": 2,
+      "shadowMap": 1024,
+      "shadowLights": 1,
+      "floaterPool": 12,
+      "frameMs": {
+        "avg": 2216.63,
+        "p95": 8201.8,
+        "n": 26
+      },
+      "fog": "FogExp2 d=0.0085",
+      "lampCones": true,
+      "toneMapping": "ACES",
+      "exposure": 1.03,
+      "env": true,
+      "probeReady": true,
+      "reflective": 32,
+      "geometries": 159,
+      "textures": 52,
+      "roadClearcoat": 0.32,
+      "bldRoughMap": true
+    },
+    "ultra": {
+      "triangles": 52638,
+      "calls": 126,
+      "fps": 27.7,
+      "tier": "ultra",
+      "pixelRatio": 1,
+      "renderScale": 1,
+      "autoQuality": false,
+      "perfAvgMs": 250,
+      "perfChanges": 2,
+      "shadowMap": 2048,
+      "shadowLights": 1,
+      "floaterPool": 12,
+      "frameMs": {
+        "avg": 2157.77,
+        "p95": 8201.8,
+        "n": 32
+      },
+      "fog": "FogExp2 d=0.0085",
+      "lampCones": true,
+      "toneMapping": "ACES",
+      "exposure": 1.03,
+      "env": true,
+      "probeReady": true,
+      "reflective": 32,
+      "geometries": 164,
+      "textures": 52,
+      "roadClearcoat": 0.32,
+      "bldRoughMap": true
+    }
+  },
+  "errs": [
+    "Uncaught"
+  ]
+}

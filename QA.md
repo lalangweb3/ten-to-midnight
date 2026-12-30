@@ -220,3 +220,6 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
   photoreal penuh, jalan salju datar, FPS/sentuh/audio HP asli
   belum terbukti (Kunci Manusia Yoga). Belum publish/submit,
   tanpa video.
+
+## santa7 (30 Des 2026)
+Fix kekurangan playtest HP: auto-quality jadi pill kecil kanan (banner tidak menutup jalur, banner 16.5% lebih kecil), menu HUD disembunyikan + teks ringkas + Santa terlihat penuh, HUD ringkas, FPS pill debug selalu tampil, swipe langsung di pointermove (terbukti vy=10.8 py=0.47), MED stabil pr1.1 scale awal 0.9 probe 4dtk threshold 33ms. QA error 0 (run penuh), LOW 26.826/78, MED 52.618/116, ULTRA 52.638/126. Skor 88/90 Muse +0/10 (UX naik; kota stylized + FPS HP asli gap).
