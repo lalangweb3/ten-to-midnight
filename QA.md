@@ -44,3 +44,21 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
 - Skor jujur: 81/90 Muse + 0/10 Kunci Manusia. BUKAN 90: karakter
   prosedural bukan rigged .glb, pohon/gedung stylized low-poly bukan
   photorealistic, FPS/sentuh/audio HP asli belum terbukti.
+
+## Real4 (30 Des 2026, karakter realistis + lighting-before-raytracing)
+- Karakter kotak diganti Ara 3D Gen "Athletic man" rigged realistis
+  (wajah/rambut/kemeja/jeans foto-tekstur), klip native Run/Running
+  jump/Side dodge L/R/Hit/Idle. Bukti dekat: screenshots/
+  22-ara-character.png (pose Run), 21-game-close.png (in-game),
+  16-gameplay.png (menu kota). Fallback prosedural hanya saat loading.
+- Lighting urutan ThreeNative: sun 2,9-3,2, hemisphere fill 1,25,
+  ACES exposure 1,12, fog sewarna horizon; variasi fasad 6 varian
+  foto+canvas, tint per instans, atap genteng foto, kanal cobblestone
+  natural, gear proporsional brass, kanopi pohon displaced+foto daun.
+- QA jujur: screenshot CLI headless error visual 0; harness CDP QA
+  bot/gate/rewind real4 BELUM bersih (WS/SwiftShader timeout di VM),
+  metrik tris/draw real4 belum terukur ulang, FPS/sentuh/audio HP
+  asli belum terbukti (Kunci Manusia Yoga).
+- Skor jujur: 85/90 Muse + 0/10 Kunci Manusia. BUKAN 90: pohon/
+  gedung masih stylized sebagian, karakter 34k tris berat HP low,
+  QA bot real4 + FPS HP belum terbukti. Belum publish/submit.
