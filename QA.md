@@ -102,3 +102,21 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
   dekat, jalan salju agak putih rata, FPS HP belum terbukti.
   Screenshot 32-gameplay/33-side/34-topdown/35-mobile/36-close.
   Belum publish/submit.
+
+## Santa2 (30 Des 2026, perintah Yoga naikkan skor lagi)
+- Santa: tekstur anisotropy maks + env 0,95, karung diperkecil digeser
+  samping (badan tidak tertutup), kerah fur putih + lonceng emas.
+- Kota salju: jalan jejak kereta luncur + tapak kaki + drift biru +
+  sparkle rapat, pinus ornamen bauble + tudung salju, es gantung
+  (icicle) di cornice gedung (detail MED/ULTRA, mati di LOW).
+- Gameplay/UX/audio: swipe-down/S = fast-fall, indikator titik jalur,
+  lonceng kereta luncur (sleigh bells) mengikuti langkah.
+- QA qa-shot-santa2: error 0 di 4 run, rig Santa 6 aksi loaded,
+  state playing, q-low 23.710 tris / 110 calls (batas 30k/120),
+  FPS SwiftShader 35-40 (bukan bukti HP). Screenshot 37-gameplay/
+  38-side/39-topdown/40-mobile-800x360.
+- Skor jujur: 86/90 Muse + 0/10 Kunci Manusia (Stabilitas 14/15,
+  Logika 14/15, Visual 14/15, Gameplay/Tema
+  19/20, Audio 9/10, UX 15/15). BUKAN 90: pinus/gedung sebagian
+  stylized, tekstur Santa 256 lunak dari dekat, FPS/sentuh/audio
+  HP asli belum terbukti. Belum publish/submit.
