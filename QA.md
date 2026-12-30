@@ -120,3 +120,43 @@ hanya ?debug). Hasil mentah: qa-results.json, qa2-results.json.
   19/20, Audio 9/10, UX 15/15). BUKAN 90: pinus/gedung sebagian
   stylized, tekstur Santa 256 lunak dari dekat, FPS/sentuh/audio
   HP asli belum terbukti. Belum publish/submit.
+
+## Santa3 LookDev (30 Des 2026, Master SOP Yoga)
+- SOP disimpan references/lookdev-pipeline.md skill game, terikat
+  AUDIT_LAW Pilar 3+1. Audit fase: 1 instancing ✓ 2 PBR ✓ 3 clearcoat ✓
+  4 PMREM/probe ✓ 5 emissive+glow (composer bloom TIDAK vendored =
+  fake bloom jujur) 6 fog+volumetric 7 ACES+grade ✓.
+- Santa3: FogExp2 d=0,0085 (ganti fog linear), fake volumetric cone
+  lampu instanced 1 draw call Fresnel+gradient (MED/ULTRA, mati LOW),
+  metrik frameMs avg/p95 + clearFrames di __QA__.
+- QA per preset (360x640 SwiftShader, error 0, state playing):
+  LOW 27.100 tris/112 calls (batas 30k/120 ✓) lampCones=false;
+  MED 51.330/144 lampCones=true; ULTRA 51.350/154 lampCones=true.
+  fpsEMA 36-38 SwiftShader CPU; frameMs headless tercemar stall
+  probe/loading (n kecil) — BUKAN bukti FPS HP, Kunci Manusia Yoga.
+- Screenshot 41-santa3-gameplay.png (MED). Skor tetap 86/90 Muse +
+  0/10 Manusia (LookDev rapi, gap visual/HP sama). Belum submit.
+
+## Santa3 visual/perf (30 Des 2026, iterasi gap santa2)
+- Pinus: tekstur jarum prosedural (bukan foto rumput), geometri 3 tier
+  bertingkat, vertex-colour salju ke ujung, tint hijau pekat; tudung
+  salju + cornice salju + sign board tetap tampil di LOW, leaf-card/
+  bloom pindah detail MED/ULTRA.
+- Gedung: fasad canvas + foto 256x512 -> 512x1024 (tajam), salju di
+  sill/sign/roofline, icicle streak, pilaster shading.
+- Santa: sumber 256 tetap lunak dari dekat (tanpa klaim upscale);
+  bump weave kain (coat/trousers/cap/gloves/belt) + strand fur/hair/
+  beard per nama material, env per material, karung pola + pita hadiah.
+- Performa HP: MED pixelRatio 1,5->1,25, ULTRA 2->1,75, auto-drop
+  fps<26 setelah 2 dtk, probe MED 1->2 dtk. Bump permukaan besar
+  (pinus/jalan) dicabut: SwiftShader hang, biaya HP tak sepadan.
+- QA qa-shot-santa3 error 0, rig 6 aksi, playing: gameplay q-low
+  27.100 tris/112 calls, side 26.988/109, topdown 21.882/85,
+  mobile 800x360 27.100/112 (batas 30k/120 lulus), fpsEMA SwiftShader
+  36-43 (bukan bukti HP). Screenshot 41-gameplay/42-side/43-topdown/
+  44-mobile-800x360.
+- Skor jujur tetap 86/90 Muse + 0/10 Kunci Manusia (Stabilitas 14/15,
+  Logika 14/15, Visual 14/15, Gameplay/Tema 19/20, Audio 9/10,
+  UX 15/15). BUKAN 90: kota masih stylized bukan photorealistic,
+  tekstur Santa 256 lunak dari dekat, jalan salju pucat, FPS/sentuh/
+  audio HP asli belum terbukti. Belum publish/submit.
