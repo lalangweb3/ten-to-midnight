@@ -236,10 +236,11 @@ const Audio3 = {
 /* ============ RENDERER / QUALITY ============ */
 const isMobile = matchMedia('(pointer:coarse)').matches || innerWidth<820;
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;   // ACES filmic (Yoga 30 Des)
+renderer.toneMappingExposure = 1.18;                    // calibrated for bright noon
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;       // soft shadows
 $('game').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(DISTRICTS[0].fog, 42, 145);
@@ -287,6 +288,49 @@ function speckle(ctx,w,h,n,cols,aMax,sMax=2){
     ctx.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*sMax,1+Math.random()*sMax); }
   ctx.globalAlpha=1;
 }
+/* PBR data maps (linear, no sRGB): procedural normal + roughness */
+function dataTex(w,h,draw,rx=1,ry=1){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); t.anisotropy=4;
+  return t;
+}
+function noiseNormal(strength,scale,rx,ry){
+  return dataTex(256,256,(ctx,w,h)=>{
+    const img=ctx.createImageData(w,h), H=new Float32Array(w*h);
+    for(let i=0;i<w*h;i++) H[i]=Math.random();
+    const at=(x,y)=>H[((y+h)%h)*w+((x+w)%w)];
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      let dx=0,dy=0;
+      for(let k=1;k<=scale;k++){ dx+=at(x+k,y)-at(x-k,y); dy+=at(x,y+k)-at(x,y-k); }
+      const inv=1/Math.hypot(dx*strength,dy*strength,1), o=(y*w+x)*4;
+      img.data[o]=(-dx*strength*inv*.5+.5)*255;
+      img.data[o+1]=(dy*strength*inv*.5+.5)*255;
+      img.data[o+2]=(inv*.5+.5)*255; img.data[o+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+  },rx,ry);
+}
+const asphaltN=noiseNormal(0.55,2,1,14), stoneN=noiseNormal(0.4,3,2,2),
+      grassN=noiseNormal(0.7,1,8,20), plasterN=noiseNormal(0.18,4,1,1);
+const roadRough=dataTex(512,512,(ctx,w,h)=>{           // wet sheen patches = low roughness
+  ctx.fillStyle='#8c8c8c'; ctx.fillRect(0,0,w,h);
+  for(let i=0;i<70;i++){ const x=Math.random()*w,y=Math.random()*h,r=rand(24,110);
+    const g=ctx.createRadialGradient(x,y,2,x,y,r);
+    g.addColorStop(0,'rgba(38,38,38,.85)'); g.addColorStop(1,'rgba(38,38,38,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+  speckle(ctx,w,h,2000,['#b4b4b4','#6e6e6e'],.5);
+},1,14);
+const facadeRough=dataTex(256,512,(ctx,w,h)=>{         // walls rough, window glass smooth/reflective
+  ctx.fillStyle='#d8d8d8'; ctx.fillRect(0,0,w,h);
+  for(let r=0;r<8;r++) for(let c=0;c<4;c++){
+    ctx.fillStyle='#1e1e1e'; ctx.fillRect(18+c*60,20+r*62,32,42); }
+});
+const grassTex=canvasTex(256,256,(ctx,w,h)=>{
+  ctx.fillStyle='#7cc464'; ctx.fillRect(0,0,w,h);
+  speckle(ctx,w,h,5200,['#5da84c','#97d97e','#4c9440','#b5e79a'],.55,2.4);
+},8,20);
 const roadTex = canvasTex(512,512,(ctx,w,h)=>{
   const g=ctx.createLinearGradient(0,0,w,0);
   g.addColorStop(0,'#7e8b9a'); g.addColorStop(.5,'#96a4b2'); g.addColorStop(1,'#7e8b9a');
@@ -417,6 +461,34 @@ sunSprite.position.set(34,52,-185); sunSprite.scale.set(74,74,1); scene.add(sunS
 const sunCore = new THREE.Mesh(new THREE.CircleGeometry(8.5,32),
   new THREE.MeshBasicMaterial({color:0xfff3b0,fog:false}));
 sunCore.position.set(34,52,-188); scene.add(sunCore);
+/* PBR image-based lighting: PMREM environment baked from the daytime sky.
+   This is what makes glass/metal/wet asphalt reflect the sky physically. */
+const pmrem=new THREE.PMREMGenerator(renderer);
+function bakeEnvironment(){
+  const envScene=new THREE.Scene();
+  const grad=new THREE.Mesh(new THREE.SphereGeometry(50,16,12),new THREE.ShaderMaterial({
+    side:THREE.BackSide,depthWrite:false,
+    uniforms:{top:{value:skyUni.top.value.clone()},bot:{value:skyUni.bot.value.clone()}},
+    vertexShader:sky.material.vertexShader, fragmentShader:sky.material.fragmentShader}));
+  envScene.add(grad);
+  const sunBall=new THREE.Mesh(new THREE.SphereGeometry(4,12,8),
+    new THREE.MeshBasicMaterial({color:new THREE.Color(18,15,10)})); // HDR sun disc
+  sunBall.position.set(14,26,-40); envScene.add(sunBall);
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(48,16),
+    new THREE.MeshBasicMaterial({color:new THREE.Color(0.35,0.55,0.28)}));
+  ground.rotation.x=-Math.PI/2; ground.position.y=-4; envScene.add(ground);
+  const rt=pmrem.fromScene(envScene,0.04);
+  if(scene.environment) scene.environment.dispose();
+  scene.environment=rt.texture;
+}
+bakeEnvironment();
+/* Real-time reflection probe (ray-tracing approximation, NOT path tracing):
+   a cube camera re-renders the live city periodically; its texture feeds
+   envMap of road/glass/metal so reflections track the actual scene. */
+const probeRT=new THREE.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+const probeCam=new THREE.CubeCamera(0.5,180,probeRT);
+probeCam.position.set(0,3.2,-16); scene.add(probeCam);
+let probeT=0, probeReady=false;
 // puffy daytime clouds (instanced flattened spheres, slow drift)
 const CLOUD_N=26;
 const clouds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),
@@ -427,10 +499,13 @@ for(let i=0;i<CLOUD_N;i++) cloudData.push({x:rand(-70,70),y:rand(34,58),z:rand(-
   sx:rand(5,10),sy:rand(2.2,3.6),sz:rand(3,5),v:rand(0.25,0.7)});
 
 /* ============ WORLD ============ */
-const roadMat = new THREE.MeshStandardMaterial({map:roadTex, roughness:0.72, metalness:0.02});
+const roadMat = new THREE.MeshPhysicalMaterial({map:roadTex, normalMap:asphaltN,
+  normalScale:new THREE.Vector2(0.2,0.2), roughnessMap:roadRough, roughness:1,
+  metalness:0.04, clearcoat:0.32, clearcoatRoughness:0.42, envMapIntensity:0.8});
 const road = new THREE.Mesh(new THREE.PlaneGeometry(9,150), roadMat);
 road.rotation.x=-Math.PI/2; road.position.z=-62; road.receiveShadow=true; scene.add(road);
-const walkMat = new THREE.MeshStandardMaterial({map:stoneTex, roughness:0.85, metalness:0.05, color:0xf3e6cf});
+const walkMat = new THREE.MeshStandardMaterial({map:stoneTex, normalMap:stoneN,
+  normalScale:new THREE.Vector2(0.5,0.5), roughness:0.82, metalness:0.02, color:0xf3e6cf, envMapIntensity:0.55});
 [-1,1].forEach(s=>{
   const walk=new THREE.Mesh(new THREE.BoxGeometry(4.6,0.32,150), walkMat);
   walk.position.set(s*6.8,0.16,-62); walk.receiveShadow=true; scene.add(walk);
@@ -438,13 +513,40 @@ const walkMat = new THREE.MeshStandardMaterial({map:stoneTex, roughness:0.85, me
     new THREE.MeshStandardMaterial({color:0xff7a59,emissive:0xff9a3c,emissiveIntensity:0.35,roughness:0.5}));
   trim.position.set(s*4.62,0.36,-62); scene.add(trim);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(60,150),
-    new THREE.MeshStandardMaterial({color:0x8fd07a,roughness:1}));
+    new THREE.MeshStandardMaterial({map:grassTex,normalMap:grassN,
+      normalScale:new THREE.Vector2(0.7,0.7),roughness:0.96,envMapIntensity:0.35}));
   ground.rotation.x=-Math.PI/2; ground.position.set(s*38,-0.02,-62); scene.add(ground);
 });
 
+/* Fake SSAO/contact AO: soft gradient strips where walls meet ground */
+const aoTex=dataTex(64,64,(ctx,w,h)=>{
+  const g=ctx.createLinearGradient(0,0,w,0);
+  g.addColorStop(0,'rgba(20,30,40,.5)'); g.addColorStop(1,'rgba(20,30,40,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+});
+aoTex.colorSpace=THREE.SRGBColorSpace;
+[-1,1].forEach(s=>{
+  const ao=new THREE.Mesh(new THREE.PlaneGeometry(3.4,150),
+    new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false}));
+  ao.rotation.x=-Math.PI/2; ao.rotation.z=s>0?Math.PI:0;
+  ao.position.set(s*8.6,0.345,-62); scene.add(ao);
+});
+/* Volumetric god-ray shafts (Ultra only, additive, very light) */
+const godRays=new THREE.Group();
+for(let i=0;i<5;i++){
+  const shaft=new THREE.Mesh(new THREE.PlaneGeometry(rand(2.5,5),46),
+    new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:0.05,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  shaft.position.set(rand(-16,16),17,-55-i*14);
+  shaft.rotation.z=0.42; shaft.rotation.y=rand(-0.2,0.2);
+  godRays.add(shaft);
+}
+godRays.visible=false; scene.add(godRays);
 // buildings (instanced, recycled)
 const BLD_N=44;
-const bldMat=new THREE.MeshStandardMaterial({map:facadeTex,roughness:0.85,metalness:0.0,color:DISTRICTS[0].bld});
+const bldMat=new THREE.MeshPhysicalMaterial({map:facadeTex,normalMap:plasterN,
+  normalScale:new THREE.Vector2(0.3,0.3),roughnessMap:facadeRough,roughness:1,
+  metalness:0.06,clearcoat:0.35,clearcoatRoughness:0.18,color:DISTRICTS[0].bld,envMapIntensity:1.0});
 const bldGeo=new THREE.BoxGeometry(1,1,1); bldGeo.translate(0,0.5,0);
 const buildings=new THREE.InstancedMesh(bldGeo,bldMat,BLD_N);
 buildings.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1230,6 +1332,13 @@ function resize(){
   renderer.setSize(innerWidth,innerHeight);
 }
 addEventListener('resize',resize);
+/* Feed live probe reflections to reflective PBR materials */
+const reflectiveMats=new Set([roadMat,bldMat]);
+scene.traverse(o=>{ const m=o.material;
+  if(m && m.isMeshStandardMaterial && (m.metalness>=0.25)) reflectiveMats.add(m); });
+reflectiveMats.forEach(m=>{ m.envMap=probeRT.texture;
+  if(m.envMapIntensity===1) m.envMapIntensity=1.25; m.needsUpdate=true; });
+probeCam.update(renderer,scene); probeReady=true;   // first reflection bake
 applyTier(qualityMode==='auto'?(isMobile?'med':'ultra'):qualityMode);
 resize();
 $('muteBtn').textContent=Audio3.muted?'✕':'♪';
@@ -1248,6 +1357,16 @@ function frame(){
       toast('QUALITY AUTO → '+TIERS[tierName].label,'KUALITAS DITURUNKAN DEMI FPS',1.6);
     }
   } else lowFpsT=0;
+  /* reflection probe refresh: Ultra 4x/s, Med 1x/s, Low off (perf guard) */
+  probeT+=dt;
+  const probeEvery = tierName==='ultra'?0.25 : tierName==='med'?1.0 : 0;
+  if(probeEvery && probeT>=probeEvery && G.state!=='paused'){
+    probeT=0;
+    const wasVisible=godRays.visible; godRays.visible=false;
+    probeCam.update(renderer,scene);
+    godRays.visible=wasVisible; probeReady=true;
+  }
+  godRays.visible = tierName==='ultra';
   renderer.render(scene,camera);
   if(debugOn){ debugT+=dt;
     if(debugT>0.25){ debugT=0;
@@ -1265,7 +1384,11 @@ window.__QA__={
     activeObstacles:obstacles.filter(o=>o.active).length,
     activeShards:shards.filter(s=>s.active).length}),
   metrics:()=>({triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,
-    fps:+fpsEMA.toFixed(1),tier:tierName,pixelRatio:renderer.getPixelRatio()}),
+    fps:+fpsEMA.toFixed(1),tier:tierName,pixelRatio:renderer.getPixelRatio(),
+    toneMapping:renderer.toneMapping===THREE.ACESFilmicToneMapping?'ACES':'other',
+    exposure:renderer.toneMappingExposure, env:!!scene.environment,
+    probeReady, reflective:reflectiveMats.size,
+    roadClearcoat:roadMat.clearcoat, bldRoughMap:!!bldMat.roughnessMap}),
   start:()=>startGame(),
   move:d=>moveLane(d), jump:()=>doJump(),
   setTimer:s=>{ G.timer=s; G.lastTick=Math.ceil(s)+1; },
